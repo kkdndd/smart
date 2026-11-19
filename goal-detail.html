@@ -150,7 +150,7 @@ function renderActions() {
 
 // 상태 배지만으로는 "그래서 지금 누가 뭘 해야 하나"를 알 수 없다. 한 문장으로 적어준다.
 const NEXT_STEP_TEXT = {
-  write:   "아직 제출 전입니다. 내용을 채워 제출하면 계열사 검토로 넘어갑니다.",
+  write:   "아직 제출 전입니다. 내용을 채워 제출하면 검토 단계로 넘어갑니다.",
   fix:     "보완 요청을 받았습니다. 의견을 반영해 다시 제출해주세요.",
   review:  "검토할 차례입니다. 지표와 목표값을 보고 합의하거나 보완을 요청하세요.",
   approve: "최종 확정할 차례입니다. 계열사 합의를 마친 목표입니다."
@@ -189,7 +189,7 @@ function renderSmart() {
         ${filled.map(f => `<div><dt>${smartLabelHtml(f)}</dt><dd>${textBlockHtml(GOAL[f.key])}</dd></div>`).join("")}
         ${extra.map(x => `<div><dt><span class="letter-badge">·</span>${escapeHtml(x.label)}</dt><dd>${textBlockHtml(x.value)}</dd></div>`).join("")}
       </dl>`
-    : `<p class="text-[12.5px]" style="color:var(--text-tertiary)">SMART 내용이 아직 비어 있습니다.${
+    : `<p class="text-[13px]" style="color:var(--text-tertiary)">SMART 내용이 아직 비어 있습니다.${
         canEditGoal(PROFILE, GOAL) ? ` <a href="goal-form.html?id=${GOAL.id}" class="smart-more !mt-0">작성하기 ›</a>` : ""
       }</p>`;
 
@@ -344,25 +344,21 @@ async function loadMetrics() {
     if (m.metric_type === 'milestone') targetHint = '완료 여부로 관리되는 정성 지표입니다';
     else if (m.metric_type === 'qualitative') targetHint = '담당자가 매 기간 진척도(%)를 자가평가하는 정성 지표입니다';
     else {
-      const parts = [`시작값 ${m.baseline_value ?? '-'}`];
-      if (m.target_value !== null && m.target_value !== undefined) parts.push(`연간 목표값 ${m.target_value}`);
+      const parts = [`시작값 ${fmtNum(m.baseline_value)}`];
+      if (m.target_value !== null && m.target_value !== undefined) parts.push(`연간 목표값 ${fmtNum(m.target_value)}`);
       if (metricsWithPeriodTargets.has(m.id)) parts.push('기간별 목표값 설정됨');
       targetHint = parts.join(' → ') + ` ${m.unit || ''}`;
     }
     return `<div class="border border-slate-200 rounded p-3">
       <div class="flex items-center justify-between mb-1">
         <span class="font-medium text-sm text-slate-800">${escapeHtml(m.metric_name)} <span class="text-xs text-slate-400">(${
-          // 집계 방식(발생분/누적/평균)은 숫자를 더하는 지표에서만 쓴다.
-          // 정성·마일스톤 지표에 '발생분'이라고 적어두면 더하는 값인 줄 알게 된다.
-          [METRIC_TYPE_LABEL[m.metric_type],
-           PERIOD_TYPE_LABEL[m.period_type] || m.period_type,
-           (m.metric_type === "milestone" || m.metric_type === "qualitative")
-             ? null : ACCUMULATION_SHORT[accumulationOf(m)]
-          ].filter(Boolean).join(" · ")
+          // 작성 화면에서 고른 유형 이름을 그대로 적는다 ("높을수록 좋음 · 발생분" 같은 조합어 대신).
+          // 화면마다 같은 지표를 다른 말로 부르면 그때마다 다시 해석해야 한다.
+          [kpiKindLabel(m), PERIOD_TYPE_LABEL[m.period_type] || m.period_type].filter(Boolean).join(" · ")
         })</span></span>
         <span class="text-right">
           <span class="px-2 py-0.5 rounded-full text-xs ${rateColorClass(rate)}">${rate===null?'실적없음':rate+'%'}</span>
-          ${pace ? `<span class="block text-[10px] text-slate-400 mt-0.5">${pace}</span>` : ''}
+          ${pace ? `<span class="block text-[11px] text-slate-400 mt-0.5">${pace}</span>` : ''}
         </span>
       </div>
       <p class="text-xs text-slate-500 mb-2">${targetHint}</p>

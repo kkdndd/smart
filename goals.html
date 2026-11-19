@@ -79,7 +79,7 @@ function showingAllCompanies() { return isHoldco(PROFILE) && !selectedCompanyId(
     profile: PROFILE, year: getSelectedYear(),
     fields: ["company", "bu"], allowAll: true,
     extraHtml: `<label class="filter-item"><span class="filter-label">작성자</span>
-        <select id="author-select" class="filter-select"></select></label>`,
+        <select id="author-select" class="fc filter-select"></select></label>`,
     onChange: () => { SELECTED_AUTHOR_ID = ""; loadGoals(); }
   });
 
@@ -92,7 +92,7 @@ function showingAllCompanies() { return isHoldco(PROFILE) && !selectedCompanyId(
 // 탭마다 어떤 목표를 보여줄지 한 곳에서 정의한다
 const TAB_DEFS = [
   { key: "mine",     label: "내 차례",  urgent: true,  match: g => isMyTurn(PROFILE, g) && g.status !== "draft" },
-  { key: "draft",    label: "작성 중",  match: g => g.status === "draft" },
+  { key: "draft",    label: "작성·수정 중", match: g => g.status === "draft" || g.status === "revision_requested" },
   { key: "waiting",  label: "검토 중",  match: g => g.status === "submitted" || g.status === "company_approved" },
   { key: "approved", label: "확정",     match: g => g.status === "approved" || g.status === "locked" },
   { key: "all",      label: "전체",     match: () => true }
@@ -348,10 +348,10 @@ async function loadGoals() {
   const readinessHtml = (goal, byGoal, ptCount) => {
     if (goal.status !== "draft") return "";
     const r = submitReadiness(goal, byGoal[goal.id] || [], ptCount);
-    if (r.ok) return `<div class="text-[10.5px] mt-1" style="color:var(--green)">제출 가능</div>`;
+    if (r.ok) return `<div class="text-[11px] mt-1" style="color:var(--green)">제출 가능</div>`;
     const first = r.missing[0];
     const more = r.missing.length > 1 ? ` 외 ${r.missing.length - 1}건` : "";
-    return `<div class="text-[10.5px] mt-1" style="color:var(--amber)" title="${escapeHtml(r.missing.join(", "))}">${escapeHtml(first)}${more} 필요</div>`;
+    return `<div class="text-[11px] mt-1" style="color:var(--amber)" title="${escapeHtml(r.missing.join(", "))}">${escapeHtml(first)}${more} 필요</div>`;
   };
 
   // SMART 본문은 표에서 열을 차지하지 않되, 마우스를 올려 띄우는 방식도 쓰지 않는다.
@@ -384,7 +384,7 @@ async function loadGoals() {
   // (나머지 상태의 의견은 펼침 패널과 목표 상세에서 볼 수 있다)
   const revisionNoteHtml = (goal, review) => {
     if (goal.status !== "revision_requested" || !review || !review.comment) return "";
-    return `<div class="text-[10.5px] mt-1.5 leading-snug" style="color:var(--amber)">
+    return `<div class="text-[11px] mt-1.5 leading-snug" style="color:var(--amber)">
       <span class="line-clamp-3">${escapeHtml(review.comment)}</span>
     </div>`;
   };
@@ -414,7 +414,7 @@ async function loadGoals() {
             <dd>${textBlockHtml(x.value)}</dd>
           </div>`).join("")}
         </dl>`
-      : `<p class="text-[12.5px]" style="color:var(--text-tertiary)">SMART 내용이 아직 비어 있습니다.${
+      : `<p class="text-[13px]" style="color:var(--text-tertiary)">SMART 내용이 아직 비어 있습니다.${
           canEditGoal(PROFILE, g) ? ` <a href="goal-form.html?id=${g.id}" class="smart-more !mt-0">작성하기 ›</a>` : ""
         }</p>`;
 
@@ -479,7 +479,7 @@ async function loadGoals() {
       <td class="py-2 px-3 text-xs align-top break-words">${metricCellHtml(g)}</td>
       <td class="py-2 px-3 text-sm align-top">
         <span class="inline-block px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${STATUS_BADGE_CLASS[g.status]}" title="${escapeHtml(STATUS_HINT[g.status] || '')}">${STATUS_LABEL[g.status]}</span>
-        ${isMyTurn(PROFILE, g) && g.status !== 'draft' ? `<div class="text-[10.5px] mt-1 font-semibold" style="color:var(--red)">내 차례</div>` : ''}
+        ${isMyTurn(PROFILE, g) && g.status !== 'draft' ? `<div class="text-[11px] mt-1 font-semibold" style="color:var(--red)">내 차례</div>` : ''}
         ${readinessHtml(g, metricsByGoal, periodTargetCount)}
         ${revisionNoteHtml(g, lastReview)}
       </td>

@@ -110,6 +110,70 @@ const ACCUMULATION_INPUT_HINT = {
 // 물음표 도움말에 들어갈 한 줄 설명
 const ACCUMULATION_HELP = "매달 새로 발생한 양을 적는 지표인지(매출·수주건수), 연초부터 쌓인 총량을 적는 지표인지(회원수·누적 계약수) 고르는 항목입니다.";
 
+// ============================================================
+//  KPI 유형 6가지
+// ============================================================
+// 지표 하나를 정하려면 방향(4) × 집계(3) × 주기(4) = 48가지 중에서 골라야 했다.
+// 담당자가 실제로 쓰는 것은 대여섯 가지뿐인데, 나머지 마흔 가지가 화면을 복잡하게 만들었다.
+// 그래서 **자주 쓰는 여섯 가지를 먼저 고르게** 하고, 고르면 방향과 집계가 한 번에 정해진다.
+// 여기에 안 맞는 지표는 '직접 설정'으로 예전처럼 하나씩 고를 수 있다. DB 구조는 그대로다.
+//
+// sample 은 "이렇게 넣으면 연간 실적이 이렇게 된다"를 숫자로 보여주는 한 줄이다.
+// 집계 방식을 말로 설명하면 못 알아듣지만, 숫자 예시는 한 번에 통한다.
+const KPI_PRESETS = [
+  { key: "flow", label: "매달 생기는 금액·건수", example: "매출, 수주 건수, 생산량",
+    metric_type: "increasing", accumulation: "sum",
+    how: "그 달에 새로 생긴 만큼만 적습니다",
+    sample: "1월 100 · 2월 120 을 넣으면 → 2월까지 실적은 220 (더합니다)" },
+  { key: "stock", label: "쌓여가는 수", example: "회원수, 누적 계약, 누적 가입자",
+    metric_type: "increasing", accumulation: "latest",
+    how: "그 달 말까지 쌓인 전체 수를 적습니다",
+    sample: "1월 1,000 · 2월 1,150 을 넣으면 → 2월까지 실적은 1,150 (마지막 값)" },
+  { key: "ratio", label: "비율 · 점수", example: "전환율, 만족도, 이수율",
+    metric_type: "increasing", accumulation: "average", unit: "%",
+    how: "그 달의 비율이나 점수를 적습니다",
+    sample: "1월 80 · 2월 90 을 넣으면 → 2월까지 실적은 85 (평균)" },
+  { key: "lower", label: "낮출수록 좋은 것", example: "원가율, 불량률, 이탈률",
+    metric_type: "decreasing", accumulation: "average", unit: "%",
+    how: "그 달의 값을 적습니다. 시작값(작년 수준)이 꼭 있어야 합니다",
+    sample: "시작값 30 → 목표 25 일 때 실적 27 이면 → 달성률 60% (5 중 3만큼 낮춤)" },
+  { key: "done", label: "했다 / 안 했다", example: "면허 등록, 신제품 출시, 시스템 오픈",
+    metric_type: "milestone", accumulation: null,
+    how: "매 기간 완료·미완료만 고릅니다. 목표값이 필요 없습니다",
+    sample: "네 분기 중 세 번 완료를 고르면 → 달성률 75%" },
+  { key: "progress", label: "진척도로 보고", example: "체계 정비, 프로젝트 추진",
+    metric_type: "qualitative", accumulation: null,
+    how: "지금 몇 %까지 왔는지를 적습니다. 목표값이 필요 없습니다",
+    sample: "3월에 40 을 넣으면 → 달성률 40% (가장 최근에 적은 값)" }
+];
+
+// 방향·집계 조합이 여섯 가지 중 어디에 해당하는지. 어디에도 안 맞으면 null (직접 설정한 지표)
+function kpiPresetOf(metricType, accumulation) {
+  const acc = accumulation || "sum";
+  return KPI_PRESETS.find(p =>
+    p.metric_type === metricType && (p.accumulation === null || p.accumulation === acc)) || null;
+}
+
+// 지표를 사람 말로 한 줄 요약한다. 유형에 해당하면 그 이름을, 아니면 방향과 집계를 풀어 적는다.
+function kpiKindLabel(metric) {
+  if (!metric) return "";
+  const p = kpiPresetOf(metric.metric_type, metric.accumulation);
+  if (p) return p.label;
+  const type = (METRIC_TYPE_LABEL[metric.metric_type] || "").split(" (")[0];
+  return `${type} · ${ACCUMULATION_SHORT[metric.accumulation || "sum"] || ""}`;
+}
+
+// 비율(%)을 '더하는' 지표로 잡아두면 80% + 90% = 170% 가 된다. 가장 흔한 설정 실수라 따로 잡아낸다.
+function percentSumWarning(metric) {
+  if (!metric) return "";
+  const numeric = metric.metric_type === "increasing" || metric.metric_type === "decreasing";
+  const unit = String(metric.unit || (metric.kpi_definitions && metric.kpi_definitions.unit) || "");
+  if (numeric && /%|퍼센트|비율|율$/.test(unit) && (metric.accumulation || "sum") === "sum") {
+    return "단위가 비율(%)인데 매달 값을 더하도록 돼 있습니다. 80%와 90%를 더하면 170%가 됩니다 — '비율 · 점수'(평균)가 맞는지 확인해주세요.";
+  }
+  return "";
+}
+
 const METRIC_TYPE_LABEL = {
   increasing: "높을수록 좋음 (매출 · 건수 등)",
   decreasing: "낮을수록 좋음 (원가율 · 불량률 등)",
@@ -273,7 +337,13 @@ async function confirmAndDeleteGoal(goal) {
 
   const { error } = await deleteGoalCascade(goal.id, impact.attachmentPaths);
   if (error) {
-    alert("삭제 실패: " + error.message + "\n(임시저장 상태의 목표만 삭제할 수 있습니다)");
+    // 예전에는 어떤 오류든 "임시저장 상태만 삭제할 수 있습니다"를 붙였다. 작성 중인 목표가
+    // 다른 이유로 실패해도 그 문구가 떠서, 담당자는 상태가 잘못된 줄 알고 엉뚱한 곳을 봤다.
+    // 권한 문제일 때만 그 안내를 하고, 나머지는 실제 오류를 그대로 보여준다.
+    const denied = /permission|policy|row-level|42501/i.test(error.message + " " + (error.code || ""));
+    toastError(denied
+      ? "삭제할 권한이 없습니다. 작성 중인 목표는 작성한 회사·사업부 담당자만 지울 수 있습니다."
+      : "삭제하지 못했습니다: " + error.message);
     return false;
   }
   return true;
@@ -527,6 +597,91 @@ function chartColors() {
     surface: cssVar("--surface")
   };
 }
+
+// ============================================================
+//  숫자 표시 · 숫자 입력 (천 단위 쉼표)
+// ============================================================
+// 화면에 숫자를 찍을 때는 반드시 이 함수를 거친다. 25000000 처럼 쉼표 없이 찍힌 숫자는
+// 자릿수를 손가락으로 세어야 읽힌다. 숫자가 아니면 fallback(기본 "-")을 돌려준다.
+//   fmtNum(25000000) → "25,000,000"   fmtNum(null) → "-"   fmtNum(12.3456) → "12.35"
+function fmtNum(v, fallback, maxFraction) {
+  if (v === null || v === undefined || v === "") return fallback === undefined ? "-" : fallback;
+  const n = Number(v);
+  if (isNaN(n)) return fallback === undefined ? "-" : fallback;
+  return n.toLocaleString("ko-KR", { maximumFractionDigits: maxFraction === undefined ? 2 : maxFraction });
+}
+
+// 입력 중인 숫자 문자열에 쉼표를 넣는다. "-1234.5" → "-1,234.5", "1234." → "1,234." (치는 중인 소수점은 살린다)
+function formatNumberTyping(raw) {
+  let s = String(raw === null || raw === undefined ? "" : raw).replace(/[^0-9.\-]/g, "");
+  if (s === "") return "";
+  const neg = s.charAt(0) === "-";
+  s = s.replace(/-/g, "");
+  const dot = s.indexOf(".");
+  let intPart = dot === -1 ? s : s.slice(0, dot);
+  const fracPart = dot === -1 ? null : s.slice(dot + 1).replace(/\./g, "");
+  intPart = intPart.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "-" : "") + intPart + (fracPart === null ? "" : "." + fracPart);
+}
+
+// 숫자 입력칸에 쉼표를 보여준다.
+// type="number" 는 브라우저가 쉼표를 허용하지 않아, 큰 숫자를 넣으면서 자릿수를 확인할 길이 없다.
+// 그래서 글자 입력칸으로 바꾸되 **el.value 는 여전히 쉼표 없는 숫자 문자열**을 주고받게 한다.
+// 덕분에 기존 코드(Number(el.value), el.value = 1200, el.value === "")는 한 줄도 고칠 필요가 없다.
+function enhanceNumberInput(el) {
+  if (!el || el.dataset.numEnhanced) return;
+  // 0~100 진척도처럼 상한이 있는 작은 숫자는 쉼표가 필요 없다. 브라우저의 범위 검사를 그대로 쓴다.
+  if (el.hasAttribute("max") || el.classList.contains("no-comma")) return;
+  el.dataset.numEnhanced = "1";
+
+  const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const strip = v => String(v === null || v === undefined ? "" : v).replace(/,/g, "").trim();
+  const shown = () => native.get.call(el);
+
+  const initial = strip(shown());
+  el.type = "text";
+  el.inputMode = "decimal";
+  el.autocomplete = "off";
+  el.classList.add("num-input");
+
+  Object.defineProperty(el, "value", {
+    configurable: true,
+    get() { const r = strip(shown()); return (r === "-" || r === ".") ? "" : r.replace(/\.$/, ""); },
+    set(v) { native.set.call(el, formatNumberTyping(strip(v))); }
+  });
+  native.set.call(el, formatNumberTyping(initial));
+
+  // 치는 동안 쉼표를 다시 놓는다. 커서는 "앞에 있던 숫자 개수"를 기준으로 제자리에 돌려놓는다.
+  el.addEventListener("input", () => {
+    const before = shown();
+    const caret = el.selectionStart === null ? before.length : el.selectionStart;
+    const digitsLeft = before.slice(0, caret).replace(/[^0-9.\-]/g, "").length;
+    const after = formatNumberTyping(before);
+    if (after === before) return;
+    native.set.call(el, after);
+    let pos = 0, seen = 0;
+    while (pos < after.length && seen < digitsLeft) { if (/[0-9.\-]/.test(after.charAt(pos))) seen++; pos++; }
+    try { el.setSelectionRange(pos, pos); } catch (e) { /* 포커스가 없으면 무시 */ }
+  });
+}
+
+// 화면이 나중에 그려 넣는 칸까지 놓치지 않도록 문서 전체를 지켜본다
+(function watchNumberInputs() {
+  if (typeof document === "undefined" || !document.querySelectorAll) return;
+  const scan = root => {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches('input[type="number"]')) enhanceNumberInput(root);
+    root.querySelectorAll('input[type="number"]').forEach(enhanceNumberInput);
+  };
+  const start = () => {
+    scan(document);
+    if (typeof MutationObserver === "undefined" || !document.body) return;
+    new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); })))
+      .observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "loading" && document.addEventListener) document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";

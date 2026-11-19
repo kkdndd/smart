@@ -43,7 +43,7 @@ let LAST_YEAR = {};            // kpi_definition_id → { target, actual }
     isCompanyStaff(PROFILE) ? "사업부가 올린 목표" : "확정을 기다리는 목표";
   document.getElementById("page-desc").textContent =
     isCompanyStaff(PROFILE)
-      ? "합의하면 지주사 검토로 넘어갑니다. 고칠 곳이 있으면 수정요청하면 작성자에게 되돌아갑니다."
+      ? "합의후 제출하면 다음 검토 단계로 넘어갑니다. 고칠 곳이 있으면 수정요청하면 작성자에게 되돌아갑니다."
       : "계열사가 합의해 올린 목표입니다. 확정하면 더 이상 고칠 수 없습니다.";
 
   document.getElementById("intro-root").innerHTML = introBannerHtml(
@@ -168,8 +168,8 @@ function metricTableHtml(goal) {
 
     return `<tr>
       <td>${periodToggleHtml(m, name)}</td>
-      <td style="color:var(--text-secondary)">${escapeHtml((METRIC_TYPE_LABEL[m.metric_type] || "").split(" (")[0])}</td>
-      <td style="color:var(--text-secondary)">${escapeHtml(ACCUMULATION_SHORT[accumulationOf(m)] || "")} · ${escapeHtml(PERIOD_TYPE_LABEL[m.period_type] || "")}</td>
+      <td style="color:var(--text-secondary)">${escapeHtml(kpiKindLabel(m))}</td>
+      <td style="color:var(--text-secondary)">${escapeHtml(PERIOD_TYPE_LABEL[m.period_type] || "")}</td>
       <td class="num">${fmt(m.baseline_value) || "-"}</td>
       <td class="num">${targetCell}</td>
       <td>${unitCell}</td>
@@ -180,7 +180,7 @@ function metricTableHtml(goal) {
 
   return `<table class="metric-table">
     <thead><tr>
-      <th>KPI 지표</th><th>방향</th><th>집계 · 주기</th>
+      <th>KPI 지표</th><th>유형</th><th>입력 주기</th>
       <th class="num">시작값</th><th class="num">${YEAR}년 목표</th><th>단위</th><th>${YEAR - 1}년</th>
     </tr></thead>
     <tbody>${rows}</tbody>
@@ -277,6 +277,8 @@ function checkGoal(goal) {
     if (!m.unit && !(m.kpi_definitions && m.kpi_definitions.unit)) blockers.push(`${name}: 단위가 없습니다`);
     const w = targetConsistencyWarning(m, ptMap, YEAR);
     if (w) warnings.push(`${name}: ${w}`);
+    const pw = percentSumWarning(m);
+    if (pw) warnings.push(`${name}: ${pw}`);
   });
 
   // SMART 칸이 비어 있으면 합의를 막지는 않되 반드시 눈에 띄게 알린다.
@@ -305,7 +307,7 @@ function smartHtml(goal) {
 function cardHtml(goal, focused) {
   const { blockers, warnings } = checkGoal(goal);
   const list = METRICS_BY_GOAL[goal.id] || [];
-  const approveLabel = isCompanyStaff(PROFILE) ? "합의하고 지주사로 올리기" : "최종 확정";
+  const approveLabel = isCompanyStaff(PROFILE) ? "합의후 제출" : "최종 확정";
   const author = goal.creator ? (goal.creator.name || goal.creator.email) : "";
 
   // 수정요청 대상 고르기 — "어느 지표의 무엇을 고쳐야 하는지"가 작성자 홈에 그대로 전달된다
@@ -315,13 +317,13 @@ function cardHtml(goal, focused) {
   return `<div class="card p-5 ${focused ? 'ring-2 ring-blue-400' : ''}" id="goal-card-${goal.id}">
     <div class="flex items-start justify-between gap-3 mb-3">
       <div class="min-w-0">
-        <div class="text-[11.5px]" style="color:var(--text-tertiary)">
+        <div class="text-[12px]" style="color:var(--text-tertiary)">
           ${escapeHtml(goal.companies.name)} · ${escapeHtml(goal.business_units ? goal.business_units.name : "사업부 미지정")}
           ${goal.seq_no ? ` · ${goal.seq_no}번` : ""}${author ? ` · 작성 ${escapeHtml(author)}` : ""}
         </div>
         <div class="text-[15px] font-semibold mt-0.5" style="color:var(--text-primary)">${escapeHtml(goal.strategy_name)}</div>
       </div>
-      <a href="goal-detail.html?id=${goal.id}" class="text-[11.5px] shrink-0 underline" style="color:var(--text-secondary)">상세 보기</a>
+      <a href="goal-detail.html?id=${goal.id}" class="text-[12px] shrink-0 underline" style="color:var(--text-secondary)">상세 보기</a>
     </div>
 
     <div class="overflow-x-auto mb-3">${metricTableHtml(goal)}</div>
@@ -334,16 +336,16 @@ function cardHtml(goal, focused) {
     ${warnings.length ? `<div class="warn-note mb-3"><span>⚠</span><span>${warnings.map(escapeHtml).join("<br/>")}</span></div>` : ""}
 
     <details class="mb-3">
-      <summary class="text-[12.5px] cursor-pointer" style="color:var(--text-secondary)">SMART 내용 보기</summary>
+      <summary class="text-[13px] cursor-pointer" style="color:var(--text-secondary)">SMART 내용 보기</summary>
       <div class="mt-3">${smartHtml(goal)}</div>
     </details>
 
     <div class="flex flex-col sm:flex-row gap-2 sm:items-center mb-2">
-      <select id="target-${goal.id}" class="border rounded-lg px-2.5 py-2 text-[12.5px] sm:w-44" style="border-color:var(--border)">
+      <select id="target-${goal.id}" class="fc border rounded-lg px-2.5 sm:w-44" style="border-color:var(--border)">
         ${targetOptions}
       </select>
       <input id="comment-${goal.id}" placeholder="검토 의견 (수정요청·반려는 필수)"
-        class="flex-1 border rounded-lg px-3 py-2 text-[13px]" style="border-color:var(--border)" />
+        class="fc flex-1 border rounded-lg px-3" style="border-color:var(--border)" />
     </div>
 
     <div class="flex flex-wrap gap-2">

@@ -23,9 +23,9 @@
 
   <div class="card p-3">
     <div class="flex flex-wrap items-center gap-2">
-      <input id="search" placeholder="이름 또는 이메일 검색" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-56" />
-      <select id="filter-company" class="border border-slate-300 rounded px-2 py-1.5 text-sm"></select>
-      <select id="filter-role" class="border border-slate-300 rounded px-2 py-1.5 text-sm">
+      <input id="search" placeholder="이름 또는 이메일 검색" class="fc border border-slate-300 rounded px-3 w-56" />
+      <select id="filter-company" class="fc border border-slate-300 rounded px-2"></select>
+      <select id="filter-role" class="fc border border-slate-300 rounded px-2">
         <option value="">전체 역할</option>
         <option value="bu_staff">사업부 담당자</option>
         <option value="company_staff">계열사 담당자</option>
@@ -109,16 +109,16 @@ function render() {
   document.getElementById("rows").innerHTML = list.map(p => `
     <tr class="border-b border-slate-100 align-top" data-id="${p.id}">
       <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(p.email)}</td>
-      <td class="py-2 px-3"><input class="name-input border border-slate-300 rounded px-2 py-1 text-sm w-24" value="${escapeHtml(p.name||'')}" /></td>
+      <td class="py-2 px-3"><input class="fc fc-sm name-input border border-slate-300 rounded px-2 w-24" value="${escapeHtml(p.name||'')}" /></td>
       <td class="py-2 px-3">
-        <select class="company-select border border-slate-300 rounded px-2 py-1 text-sm">
+        <select class="fc fc-sm company-select border border-slate-300 rounded px-2">
           <option value="">-</option>
           ${COMPANIES.filter(c => c.is_active !== false || p.company_id === c.id)
             .map(c => `<option value="${c.id}" ${p.company_id===c.id?'selected':''}>${escapeHtml(c.name)}${c.is_active===false?' (숨김)':''}</option>`).join("")}
         </select>
       </td>
       <td class="py-2 px-3">
-        <select class="role-select border border-slate-300 rounded px-2 py-1 text-sm">
+        <select class="fc fc-sm role-select border border-slate-300 rounded px-2">
           <option value="bu_staff" ${p.role==='bu_staff'?'selected':''}>사업부 담당자</option>
           <option value="company_staff" ${p.role==='company_staff'?'selected':''}>계열사 담당자</option>
           <option value="holdco_staff" ${p.role==='holdco_staff'?'selected':''}>지주사 담당자/관리자</option>
@@ -132,7 +132,7 @@ function render() {
              <button onclick="setPasswordRequirement('${p.id}', false)" class="block text-[11px] text-slate-500 underline mt-1">요구 해제</button>`
           : `<span class="badge badge-on">사용중</span>
              <button onclick="setPasswordRequirement('${p.id}', true)" class="block text-[11px] text-slate-500 underline mt-1">변경 요구</button>
-             ${p.password_changed_at ? `<span class="block text-[10px] text-slate-300 mt-0.5">${new Date(p.password_changed_at).toLocaleDateString('ko-KR')} 변경</span>` : ''}`}
+             ${p.password_changed_at ? `<span class="block text-[11px] text-slate-300 mt-0.5">${new Date(p.password_changed_at).toLocaleDateString('ko-KR')} 변경</span>` : ''}`}
       </td>
       <td class="py-2 px-3 whitespace-nowrap"><button class="save-btn btn btn-primary !text-xs !px-3 !py-1">저장</button></td>
     </tr>`).join("") || `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">조건에 맞는 계정이 없습니다.</td></tr>`;

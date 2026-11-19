@@ -55,6 +55,17 @@
   --r-pill: 999px;
   --radius: var(--r-lg);
 
+  /* 글자 크기 — 다섯 단계. 11.5px·12.5px 같은 사이값은 쓰지 않는다 */
+  --fs-xs: 11px;   /* 보조 설명, 표 머리글 */
+  --fs-sm: 12px;   /* 꼬리표, 부가 정보 */
+  --fs-md: 13px;   /* 본문·입력칸·표 (기본) */
+  --fs-lg: 14px;   /* 강조 본문, 카드 제목 */
+  --fs-xl: 15px;   /* 소제목 */
+
+  /* 입력칸 높이 — 두 가지뿐. 보통(36)과 표·격자 안의 촘촘한 것(32) */
+  --ctl-h: 36px;
+  --ctl-h-sm: 32px;
+
   --sidebar-w: 248px;
 }
 
@@ -96,7 +107,7 @@ html, body {
 .btn-danger { background: var(--red); color: var(--text-on-accent); }
 .btn-danger:hover { filter: brightness(0.92); }
 
-.badge { display:inline-flex; align-items:center; border-radius:var(--r-pill); padding:4px var(--sp-2); font-size:11px; font-weight:600; letter-spacing:.2px; }
+.badge { display:inline-flex; align-items:center; border-radius:var(--r-pill); padding:4px var(--sp-2); font-size: 11px; font-weight:600; letter-spacing:.2px; }
 .dot { width:8px; height:8px; border-radius:var(--r-pill); display:inline-block; }
 
 /* 결재 상태 색 — JS에 색상값을 흩어두지 않도록 클래스로 묶는다.
@@ -153,7 +164,7 @@ body.has-sidebar {
 .sidebar-brand .name { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -.2px; }
 .sidebar-brand .sub { font-size: 11px; color: var(--text-tertiary); margin-top:4px; }
 .sidebar-year { padding:0 20px 16px; margin-bottom:8px; border-bottom: 1px solid var(--border); }
-.sidebar-year label { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-tertiary); margin-bottom:4px; }
+.sidebar-year label { display: block; font-size: 11px; font-weight: 600; color: var(--text-tertiary); margin-bottom:4px; }
 .sidebar-year select {
   width: 100%; padding:8px 8px; font-size: 13px; font-weight: 600;
   color: var(--text-primary); background: var(--bg); border: 1px solid var(--border);
@@ -164,7 +175,7 @@ body.has-sidebar {
 .sidebar-link {
   display: flex; align-items: center; gap:8px;
   padding:8px 12px; border-radius: var(--r-md);
-  font-size: 13.5px; color: var(--text-secondary); font-weight: 500;
+  font-size: 14px; color: var(--text-secondary); font-weight: 500;
   margin-bottom:4px;
 }
 .sidebar-link:hover { background: var(--surface-hover); color: var(--text-primary); }
@@ -180,7 +191,7 @@ body.has-sidebar {
 
 /* 설정은 일상 메뉴와 섞이지 않도록 사이드바 맨 아래로 내린다 */
 .sidebar-foot { margin-top: auto; }
-.sidebar-foot .sidebar-link-quiet { margin:0 12px 8px; font-size: 12.5px; color: var(--text-tertiary); }
+.sidebar-foot .sidebar-link-quiet { margin:0 12px 8px; font-size: 13px; color: var(--text-tertiary); }
 .sidebar-foot .sidebar-link-quiet:hover { color: var(--text-secondary); }
 
 /* '내 차례' 개수 — 어느 화면에 있어도 공이 넘어온 걸 알 수 있게 */
@@ -216,8 +227,8 @@ body.has-sidebar {
 /* ============================================================
    홈 — 할 일 카드
    ============================================================ */
-.page-title { font-size: 21px; font-weight: 700; letter-spacing: -.3px; color: var(--text-primary); }
-.page-sub { font-size: 12.5px; color: var(--text-secondary); margin-top:4px; }
+.page-title { font-size: 20px; font-weight: 700; letter-spacing: -.3px; color: var(--text-primary); }
+.page-sub { font-size: 13px; color: var(--text-secondary); margin-top:4px; }
 
 .task-card {
   display: flex; align-items: center; gap:16px;
@@ -229,7 +240,7 @@ body.has-sidebar {
 .task-card.tone-overdue .task-dot { background: var(--red); }
 .task-card.tone-handed .task-dot { background: var(--blue); }
 .task-body { flex: 1; min-width: 0; }
-.task-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+.task-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .task-sub { font-size: 12px; color: var(--text-secondary); margin-top:4px; }
 .task-cta { flex-shrink: 0; }
 
@@ -238,7 +249,7 @@ body.has-sidebar {
   padding:28px 20px; text-align: center;
 }
 .all-done .msg { font-size: 15px; font-weight: 600; color: var(--text-primary); }
-.all-done .sub { font-size: 12.5px; color: var(--text-secondary); margin-top:8px; }
+.all-done .sub { font-size: 13px; color: var(--text-secondary); margin-top:8px; }
 
 .progress-bar { height: 12px; border-radius: var(--r-pill); background: var(--border); overflow: hidden; }
 .progress-bar > span { display: block; height: 100%; border-radius: var(--r-pill); background: var(--accent); }
@@ -250,8 +261,8 @@ body.has-sidebar {
   border: 1px dashed var(--border); border-radius: var(--r-md);
   padding:32px 20px; text-align: center; background: var(--surface);
 }
-.empty-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
-.empty-desc { font-size: 12.5px; color: var(--text-secondary); margin-top:8px; }
+.empty-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.empty-desc { font-size: 13px; color: var(--text-secondary); margin-top:8px; }
 .empty-actions { display: flex; gap:8px; justify-content: center; flex-wrap: wrap; margin-top:16px; }
 
 /* ============================================================
@@ -265,7 +276,7 @@ body.has-sidebar {
 .intro-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .intro-body { font-size: 12px; color: var(--text-secondary); margin-top:4px; line-height: 1.55; }
 .intro-close {
-  flex-shrink: 0; font-size: 11.5px; color: var(--text-secondary);
+  flex-shrink: 0; font-size: 12px; color: var(--text-secondary);
   background: none; border: none; cursor: pointer; text-decoration: underline; padding:4px 0;
 }
 
@@ -274,25 +285,25 @@ body.has-sidebar {
   display: inline-flex; align-items: center; justify-content: center;
   width: 15px; height: 15px; margin-left:4px; border-radius: var(--r-pill);
   background: var(--border); color: var(--text-secondary);
-  font-size: 10px; font-weight: 700; cursor: help; position: relative; vertical-align: middle;
+  font-size: 11px; font-weight: 700; cursor: help; position: relative; vertical-align: middle;
 }
 .help-bubble {
   display: none; position: absolute; left: 50%; bottom: calc(100% + 7px);
   transform: translateX(-50%); width: 248px; padding:8px 12px;
   background: var(--text-primary); color: var(--text-on-accent); border-radius: var(--r-sm);
-  font-size: 11.5px; font-weight: 400; line-height: 1.55; text-align: left; z-index: 60;
+  font-size: 12px; font-weight: 400; line-height: 1.55; text-align: left; z-index: 60;
   box-shadow: 0 4px 14px rgba(0,0,0,.18);
 }
 .help-tip:hover .help-bubble, .help-tip:focus .help-bubble { display: block; }
 
 /* 입력칸 아래 예시 — 도움말 문서로 빼면 아무도 읽지 않는다 */
-.field-hint { font-size: 11.5px; color: var(--text-tertiary); margin-top:4px; line-height: 1.5; }
+.field-hint { font-size: 12px; color: var(--text-tertiary); margin-top:4px; line-height: 1.5; }
 .field-label { display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom:4px; }
 .letter-badge {
   display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   width: 17px; height: 17px; margin-right:8px; border-radius: var(--r-sm);
-  background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700;
 }
 /* 원래 영어 용어 (Specific, Measurable …). 교육·문서에서 쓰는 말과 화면을 잇는다.
    한국어 질문이 주인공이므로 영어는 한 단계 흐리게 둔다.
@@ -387,7 +398,7 @@ body.has-sidebar {
 
 .revision-note .rn-head {
   display: flex; align-items: center; flex-wrap: wrap; gap:8px;
-  margin-bottom:8px; font-size: 11.5px; color: var(--text-tertiary);
+  margin-bottom:8px; font-size: 12px; color: var(--text-tertiary);
 }
 .revision-note .rn-tag {
   padding:0 8px; border-radius: var(--r-pill);
@@ -407,7 +418,7 @@ body.has-sidebar {
 .revision-note .rn-body .text-lines li::marker { color: currentColor; }
 .revision-note .rn-empty { color: var(--text-tertiary); }
 
-.revision-note .rn-more { margin-top:8px; font-size: 11.5px; color: var(--text-tertiary); }
+.revision-note .rn-more { margin-top:8px; font-size: 12px; color: var(--text-tertiary); }
 .revision-note .rn-more a { color: var(--accent); text-decoration: underline; }
 
 /* ---- 목표 상세 화면 ---- */
@@ -422,7 +433,7 @@ body.has-sidebar {
 /* '지금 할 일' 한 문장. 상태 배지만으로는 누가 뭘 해야 하는지가 안 읽힌다. */
 .next-step {
   margin-top:16px; padding:8px 12px;
-  font-size: 12.5px; line-height: 1.6;
+  font-size: 13px; line-height: 1.6;
   color: var(--text-secondary);
   background: var(--neutral-soft); border-radius: var(--r-md);
 }
@@ -452,7 +463,7 @@ body.has-sidebar {
 
 /* 마일스톤 기간별 완료 칩 */
 .ms-chip {
-  font-size: 10px; padding:4px 8px;
+  font-size: 11px; padding:4px 8px;
   border: 1px solid; border-radius: var(--r-sm); white-space: nowrap;
 }
 .ms-done  { background: var(--green-soft); color: var(--green-ink); border-color: var(--green); }
@@ -502,7 +513,7 @@ body.has-sidebar {
 }
 .smart-list dt {
   display: flex; align-items: flex-start; padding-top:4px;
-  font-size: 11.5px; font-weight: 700; color: var(--text-secondary); white-space: nowrap;
+  font-size: 12px; font-weight: 700; color: var(--text-secondary); white-space: nowrap;
 }
 .smart-list dd { font-size: 13px; color: var(--text-primary); line-height: 1.7; }
 
@@ -525,7 +536,7 @@ body.has-sidebar {
 .col-pane:last-child { border-right: none; }
 @media (max-width: 760px) { .col-pane { border-right: none; border-bottom: 1px solid var(--border); } }
 .col-head {
-  font-size: 10.5px; font-weight: 700; color: var(--text-tertiary);
+  font-size: 11px; font-weight: 700; color: var(--text-tertiary);
   padding:8px 12px 8px; border-bottom: 1px solid var(--border); background: var(--bg);
   position: sticky; top: 0; z-index: 1;
 }
@@ -553,11 +564,11 @@ body.has-sidebar {
 .diff-before { background: var(--red-soft); color: var(--red-ink); text-decoration: line-through; text-decoration-color: rgba(154,58,46,.4); }
 .diff-after { background: var(--green-soft); color: var(--green-ink); font-weight: 600; }
 .diff-arrow { font-size: 13px; color: var(--text-tertiary); }
-.diff-delta { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.diff-delta { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .diff-field { font-size: 11px; color: var(--text-tertiary); margin-bottom:4px; }
 .reason-box {
   background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: var(--r-md);
-  padding:8px 12px; font-size: 12.5px; color: var(--amber-ink); line-height: 1.6;
+  padding:8px 12px; font-size: 13px; color: var(--amber-ink); line-height: 1.6;
 }
 .reason-box.empty { background: var(--bg); border-color: var(--border); color: var(--text-tertiary); }
 
@@ -601,17 +612,17 @@ body.has-sidebar {
 .step-panel { display: none; }
 .step-panel.active { display: block; }
 
-.save-state { font-size: 11.5px; color: var(--text-tertiary); }
+.save-state { font-size: 12px; color: var(--text-tertiary); }
 .save-state.saving { color: var(--blue); }
 .save-state.saved { color: var(--green); }
 
 /* 기간별 목표 입력 격자 */
 .period-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:8px; }
 @media (max-width: 720px) { .period-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.period-cell label { display: block; font-size: 10.5px; color: var(--text-tertiary); margin-bottom:4px; }
+.period-cell label { display: block; font-size: 11px; color: var(--text-tertiary); margin-bottom:4px; }
 .period-cell input {
-  width: 100%; padding:8px 8px; font-size: 12.5px; text-align: right;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface);
+  width: 100%; padding:0 8px; text-align: right;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
 }
 .period-cell input:focus { outline: none; border-color: var(--accent); }
 
@@ -619,10 +630,10 @@ body.has-sidebar {
 .prev-value { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
 
 /* 검토 화면 — 지표 표 */
-.metric-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.metric-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .metric-table th {
   text-align: left; font-weight: 600; color: var(--text-secondary);
-  padding:8px 8px; border-bottom: 1px solid var(--border); font-size: 11.5px; white-space: nowrap;
+  padding:8px 8px; border-bottom: 1px solid var(--border); font-size: 12px; white-space: nowrap;
 }
 .metric-table td { padding:8px 8px; border-bottom: 1px solid var(--border); color: var(--text-primary); }
 .metric-table tr:last-child td { border-bottom: none; }
@@ -649,7 +660,7 @@ body.has-sidebar {
 .pp-period { font-size: 11px; color: var(--text-tertiary); }
 .pp-val { font-size: 13px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .pp-val.pp-ref { color: var(--text-tertiary); font-weight: 400; }
-.pp-foot { margin-top:8px; font-size: 11.5px; color: var(--text-secondary); }
+.pp-foot { margin-top:8px; font-size: 12px; color: var(--text-secondary); }
 .pp-foot.pp-bad { color: var(--amber-ink); font-weight: 600; }
 
 /* 표 맨 아래 '연간' 줄. 월별 숫자와 섞이지 않게 선을 긋고 눌러둔다. */
@@ -668,3 +679,130 @@ body.has-sidebar {
   background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: var(--r-md);
   padding:8px 12px; font-size: 12px; color: var(--amber-ink); line-height: 1.55;
 }
+
+
+/* ============================================================
+   입력칸 높이 통일 (.fc)
+   ============================================================
+   예전에는 칸마다 py-1 / py-1.5 / py-2 를 그때그때 붙여, 같은 줄에 놓인 입력칸과 선택칸의
+   높이가 2~4px씩 어긋났다. 이제 세로 치수는 여기 한 곳에서만 정한다.
+   HTML 에서 입력칸에 py-* 나 글자 크기 클래스를 직접 붙이지 않는다 (check-ui.js 가 검사한다). */
+.fc {
+  height: var(--ctl-h); padding-top: 0; padding-bottom: 0;
+  font-size: var(--fs-md); line-height: 1.4; color: var(--text-primary);
+  background: var(--surface); box-sizing: border-box;
+}
+.fc.fc-sm { height: var(--ctl-h-sm); }
+select.fc { padding-right:24px; }
+textarea.fc { height: auto; min-height: 72px; padding-top:8px; padding-bottom:8px; line-height: 1.6; }
+.fc:disabled { background: var(--neutral-soft); color: var(--text-tertiary); }
+.fc:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; border-color: var(--accent); }
+
+/* 숫자 입력칸 — 오른쪽 정렬 + 자릿수가 세로로 맞는 숫자꼴 */
+.num-input { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 표 줄 높이도 한 가지로. 숫자는 어디서나 자릿수를 맞춘다 */
+table td, table th { line-height: 1.5; }
+.num, .tabular { font-variant-numeric: tabular-nums; }
+
+
+/* ============================================================
+   KPI 유형 고르기 (목표 작성 2단계)
+   ============================================================
+   방향·집계·주기를 하나씩 고르게 하면 48가지 조합이 된다. 자주 쓰는 여섯 가지를 카드로 내놓고,
+   고르면 바로 아래에 "이렇게 넣으면 이렇게 된다"를 숫자 예시로 보여준다. */
+.preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; }
+@media (max-width: 640px) { .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.preset-btn {
+  display: flex; flex-direction: column; gap:4px; text-align: left;
+  padding:8px 12px; min-height: 56px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
+  cursor: pointer; transition: border-color .12s ease, background .12s ease;
+}
+.preset-btn:hover { border-color: var(--accent); }
+.preset-btn.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.preset-name { font-size: var(--fs-md); font-weight: 600; color: var(--text-primary); }
+.preset-ex { font-size: var(--fs-xs); color: var(--text-tertiary); }
+.preset-sample {
+  margin-top:8px; padding:8px 12px;
+  background: var(--blue-soft); border: 1px solid var(--blue-line); border-radius: var(--r-md);
+  font-size: var(--fs-sm); line-height: 1.6; color: var(--text-secondary);
+}
+.preset-sample b { display: block; color: var(--text-primary); font-weight: 600; }
+.preset-sample span { display: block; font-variant-numeric: tabular-nums; }
+
+
+/* ============================================================
+   대시보드 — KPI 달성률
+   ============================================================
+   경영진이 묻는 순서대로 놓는다: 지금 얼마인가 → 문제가 몇 개인가 → 어느 것인가 → 흐름은 어떤가. */
+.dash-h { font-size: var(--fs-lg); font-weight: 700; color: var(--text-primary); }
+.dash-h span { margin-left:4px; font-size: var(--fs-sm); font-weight: 400; color: var(--text-tertiary); }
+
+/* 큰 숫자 하나 */
+.hero-num { font-size: 56px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.hero-num small { font-size: 24px; font-weight: 700; margin-left:4px; }
+.hero-delta { font-size: var(--fs-md); font-weight: 600; padding-bottom:8px; color: var(--text-secondary); }
+.hero-sub { margin-top:16px; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-secondary); }
+.hero-fresh { margin-top:4px; font-size: var(--fs-xs); color: var(--text-tertiary); }
+
+/* 신호 색 — 글자·막대·칸에 같은 이름을 쓴다 */
+.sig-good { color: var(--green-ink); }
+.sig-warn { color: var(--amber-ink); }
+.sig-risk { color: var(--red-ink); }
+.sig-none { color: var(--text-tertiary); }
+.signal-mark { display: inline-block; width: 16px; font-size: var(--fs-xs); }
+
+/* 0~120% 눈금 막대. 바탕에 60·90% 구간을 깔아 숫자를 읽지 않아도 위치가 보인다 (60%=50%, 90%=75%, 100%=83.33%) */
+.bullet {
+  position: relative; height: 8px; border-radius: var(--r-pill); overflow: hidden;
+  background: linear-gradient(to right, var(--red-soft) 0 50%, var(--amber-soft) 50% 75%, var(--green-soft) 75% 100%);
+}
+.bullet-lg { height: 16px; }
+.bullet-empty { background: var(--neutral-soft); }
+.bullet-fill { position: absolute; left: 0; top: 25%; height: 50%; border-radius: var(--r-pill); background: currentColor; }
+.bullet-mark { position: absolute; left: 83.33%; top: 0; bottom: 0; width: 2px; background: var(--text-primary); opacity: .55; }
+.bullet-scale { position: relative; height: 16px; margin-top:4px; font-size: var(--fs-xs); color: var(--text-tertiary); }
+.bullet-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.bullet-scale span:first-child { transform: none; }
+
+/* 신호등 네 칸 */
+.signal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; }
+.signal-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap:4px; text-align: left;
+  padding:12px; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md);
+  cursor: pointer; transition: border-color .12s ease, background .12s ease;
+}
+.signal-tile:hover { border-color: currentColor; }
+.signal-tile.selected { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; background: var(--surface); }
+.signal-label { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.signal-count { font-size: 28px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.signal-def { font-size: var(--fs-xs); color: var(--text-tertiary); }
+.signal-legend { margin-top:12px; font-size: var(--fs-xs); line-height: 1.6; color: var(--text-tertiary); }
+.signal-overdue { margin-left:8px; color: var(--red-ink); font-weight: 600; white-space: nowrap; }
+.signal-overdue:hover { text-decoration: underline; }
+
+/* 먼저 봐야 할 KPI 표 */
+.kpi-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--fs-md); }
+.kpi-table th {
+  padding:8px 12px; text-align: left; font-size: var(--fs-xs); font-weight: 600;
+  color: var(--text-tertiary); border-bottom: 1px solid var(--border);
+}
+.kpi-table th.num { text-align: right; }
+.kpi-table td { padding:8px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.kpi-table tbody tr { cursor: pointer; }
+.kpi-table tbody tr:hover { background: var(--surface-hover); }
+.kpi-table tbody tr:last-child td { border-bottom: none; }
+.kt-where { font-size: var(--fs-sm); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-name { display: block; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-goal { display: block; font-size: var(--fs-xs); color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-rate { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap:8px; }
+.kt-pct { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kt-muted { color: var(--text-tertiary); }
+.kt-overdue { color: var(--red-ink); font-weight: 600; white-space: nowrap; }
+.kt-overdue:hover { text-decoration: underline; }
+.kt-more {
+  display: block; width: 100%; margin-top:8px; padding:8px 0;
+  font-size: var(--fs-sm); color: var(--accent); background: none; border: none; cursor: pointer;
+}
+.kt-more:hover { text-decoration: underline; }

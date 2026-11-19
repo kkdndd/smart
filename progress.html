@@ -34,8 +34,8 @@
   <div id="year-root" hidden>
     <div class="card overflow-hidden mb-4">
       <div class="flex items-center justify-between px-4 py-2.5 border-b" style="border-color:var(--border)">
-        <span class="text-[12.5px]" style="color:var(--text-secondary)">왼쪽부터 차례로 좁혀 들어가면 목표를 바로 찾을 수 있습니다</span>
-        <input id="goal-filter" type="text" placeholder="목표·지표 검색" class="text-xs border rounded px-2 py-1 w-44" style="border-color:var(--border)" />
+        <span class="text-[13px]" style="color:var(--text-secondary)">왼쪽부터 차례로 좁혀 들어가면 목표를 바로 찾을 수 있습니다</span>
+        <input id="goal-filter" type="text" placeholder="목표·지표 검색" class="fc fc-sm border rounded px-2 w-44" style="border-color:var(--border)" />
       </div>
       <div class="col-picker">
         <div class="col-pane">
@@ -368,7 +368,7 @@ async function loadNow() {
     return `<div class="mb-5">
       <p class="text-[13px] font-semibold mb-2" style="color:${tone}">${escapeHtml(title)} <span style="color:var(--text-tertiary)">${rows.length}칸</span></p>
       ${groups.map(g => `
-        <p class="text-[11.5px] font-semibold mt-3 mb-1.5" style="color:var(--text-tertiary)">${escapeHtml(g.name)} · ${g.rows.length}칸</p>
+        <p class="text-[12px] font-semibold mt-3 mb-1.5" style="color:var(--text-tertiary)">${escapeHtml(g.name)} · ${g.rows.length}칸</p>
         ${g.rows.map(r => nowRowHtml(r, entries, periodTargets)).join("")}
       `).join("")}
     </div>`;
@@ -418,18 +418,18 @@ function nowRowHtml(r, entries, periodTargets) {
   const acc = accumulationOf(m);
 
   const input = isMilestone
-    ? `<select class="val-milestone border rounded-lg px-2 py-1.5 text-sm" style="border-color:var(--border)">
+    ? `<select class="fc val-milestone border rounded-lg px-2" style="border-color:var(--border)">
          <option value="">미입력</option>
          <option value="true" ${p && p.milestone_achieved === true ? 'selected' : ''}>완료</option>
          <option value="false" ${p && p.milestone_achieved === false ? 'selected' : ''}>미완료</option>
        </select>`
     : isQualitative
     ? `<div class="flex items-center gap-1">
-         <input type="number" min="0" max="100" step="1" class="val-actual border rounded-lg px-2 py-1.5 text-sm w-24 text-right" style="border-color:var(--border)" placeholder="진척도" value="${p && p.actual_value !== null ? p.actual_value : ''}" />
+         <input type="number" min="0" max="100" step="1" class="fc val-actual border rounded-lg px-2 w-24 text-right" style="border-color:var(--border)" placeholder="진척도" value="${p && p.actual_value !== null ? p.actual_value : ''}" />
          <span class="text-xs" style="color:var(--text-tertiary)">%</span>
        </div>`
     : `<div class="flex items-center gap-1">
-         <input type="number" step="any" class="val-actual border rounded-lg px-2 py-1.5 text-sm w-32 text-right" style="border-color:var(--border)" value="${p && p.actual_value !== null ? p.actual_value : ''}" />
+         <input type="number" step="any" class="fc val-actual border rounded-lg px-2 w-32 text-right" style="border-color:var(--border)" value="${p && p.actual_value !== null ? p.actual_value : ''}" />
          <span class="text-xs" style="color:var(--text-tertiary)">${escapeHtml(unit)}</span>
        </div>`;
 
@@ -437,7 +437,7 @@ function nowRowHtml(r, entries, periodTargets) {
        data-metric="${m.id}" data-period="${r.period}">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
       <div class="min-w-0">
-        <div class="text-[11.5px]" style="color:var(--text-tertiary)">
+        <div class="text-[12px]" style="color:var(--text-tertiary)">
           ${escapeHtml(goal.business_units ? goal.business_units.name : "사업부 미지정")} · ${escapeHtml(goal.strategy_name)}
         </div>
         <div class="text-[14px] font-semibold" style="color:var(--text-primary)">
@@ -445,7 +445,7 @@ function nowRowHtml(r, entries, periodTargets) {
           <span class="text-[12px] font-normal ml-1" style="color:var(--text-secondary)">${YEAR}년 ${periodDisplayLabel(r.period)}</span>
         </div>
       </div>
-      <span class="text-[11.5px] ${r.overdue ? 'font-semibold' : ''}" style="color:${r.overdue ? 'var(--red)' : 'var(--text-tertiary)'}">
+      <span class="text-[12px] ${r.overdue ? 'font-semibold' : ''}" style="color:${r.overdue ? 'var(--red)' : 'var(--text-tertiary)'}">
         ${r.overdue ? `마감 ${deadlineText} 지남` : `마감 ${deadlineText}`}
       </span>
     </div>
@@ -465,7 +465,7 @@ function nowRowHtml(r, entries, periodTargets) {
       </div>` : ""}
       <div class="flex-1 min-w-[160px]">
         <label class="block text-[11px] mb-1" style="color:var(--text-tertiary)">메모 (선택)</label>
-        <input class="val-note w-full border rounded-lg px-2 py-1.5 text-sm" style="border-color:var(--border)" value="${p && p.note ? escapeHtml(p.note) : ''}" />
+        <input class="fc val-note w-full border rounded-lg px-2" style="border-color:var(--border)" value="${p && p.note ? escapeHtml(p.note) : ''}" />
       </div>
       <div>
         <label class="block text-[11px] mb-1" style="color:var(--text-tertiary)">증빙 (선택)</label>
@@ -474,8 +474,8 @@ function nowRowHtml(r, entries, periodTargets) {
       <!-- 칸을 벗어나면 자동으로 저장되지만, 눌러서 저장했다는 확인을 받고 싶은 사람을 위해
            항목마다 저장 단추를 오른쪽에 둔다. 둘 다 같은 저장 로직을 쓴다. -->
       <div class="ml-auto flex items-center gap-2 pb-0.5">
-        <span class="row-state text-[11.5px]" style="color:var(--green)"></span>
-        <button type="button" class="btn btn-secondary row-save !text-[12.5px] !py-1.5 !px-3">저장</button>
+        <span class="row-state text-[12px]" style="color:var(--green)"></span>
+        <button type="button" class="btn btn-secondary row-save !text-[13px] !py-1.5 !px-3">저장</button>
       </div>
     </div>
     ${(isMilestone || isQualitative) ? "" :
@@ -600,30 +600,30 @@ async function loadMetricsForGoal(goalId) {
         } else {
           const ref = referencePeriodTarget(m, idx, periods.length);
           targetCell = ref === null ? '-'
-            : `<span class="text-slate-400" title="기간별 목표값이 설정되지 않아 연간 목표로 계산한 참고값입니다">${ref.toLocaleString()}${unit} <span class="text-[10px]">(참고)</span></span>`;
+            : `<span class="text-slate-400" title="기간별 목표값이 설정되지 않아 연간 목표로 계산한 참고값입니다">${ref.toLocaleString()}${unit} <span class="text-[11px]">(참고)</span></span>`;
         }
       }
       return `<tr class="border-b border-slate-100" data-metric="${m.id}" data-period="${period}">
-        <td class="py-1.5 px-2 text-xs text-slate-500 w-[104px] whitespace-nowrap" title="${period}">${YEAR}년 ${periodDisplayLabel(period)}</td>
-        <td class="py-1.5 px-2 text-xs text-slate-500 whitespace-nowrap">${targetCell}</td>
-        <td class="py-1.5 px-2">
+        <td class="py-2 px-2 text-xs text-slate-500 w-[104px] whitespace-nowrap" title="${period}">${YEAR}년 ${periodDisplayLabel(period)}</td>
+        <td class="py-2 px-2 text-xs text-slate-500 whitespace-nowrap">${targetCell}</td>
+        <td class="py-2 px-2">
           ${isMilestone
-            ? `<select class="val-milestone border border-slate-300 rounded px-2 py-1 text-sm" ${canEdit?'':'disabled'}>
+            ? `<select class="fc fc-sm val-milestone border border-slate-300 rounded px-2" ${canEdit?'':'disabled'}>
                  <option value="">미입력</option>
                  <option value="true" ${p&&p.milestone_achieved===true?'selected':''}>완료</option>
                  <option value="false" ${p&&p.milestone_achieved===false?'selected':''}>미완료</option>
                </select>`
             : isQualitative
             ? `<div class="flex items-center gap-1">
-                 <input type="number" min="0" max="100" step="1" class="val-actual border border-slate-300 rounded px-2 py-1 text-sm w-20" placeholder="진척도" value="${p&&p.actual_value!==null?p.actual_value:''}" ${canEdit?'':'disabled'} />
+                 <input type="number" min="0" max="100" step="1" class="fc fc-sm val-actual border border-slate-300 rounded px-2 w-20" placeholder="진척도" value="${p&&p.actual_value!==null?p.actual_value:''}" ${canEdit?'':'disabled'} />
                  <span class="text-xs text-slate-400">%</span>
                </div>`
-            : `<input type="number" step="any" class="val-actual border border-slate-300 rounded px-2 py-1 text-sm w-28" value="${p&&p.actual_value!==null?p.actual_value:''}" ${canEdit?'':'disabled'} />`}
+            : `<input type="number" step="any" class="fc fc-sm val-actual border border-slate-300 rounded px-2 w-28" value="${p&&p.actual_value!==null?p.actual_value:''}" ${canEdit?'':'disabled'} />`}
         </td>
-        <td class="py-1.5 px-2"><input class="val-note border border-slate-300 rounded px-2 py-1 text-sm w-full" placeholder="메모" value="${p&&p.note?escapeHtml(p.note):''}" ${canEdit?'':'disabled'} /></td>
-        <td class="py-1.5 px-2"><input type="file" class="val-file text-xs" ${canEdit?'':'disabled'} />${p&&p.attachment_path?`<a href="#" class="download-link text-xs text-blue-600 underline ml-1 block truncate max-w-[120px]" data-path="${p.attachment_path}" data-name="${escapeHtml(p.attachment_name||'첨부파일')}">${escapeHtml(p.attachment_name||'첨부확인')}</a>`:''}</td>
-        <td class="py-1.5 px-2 text-xs text-slate-400">${p&&p.submitter?escapeHtml(p.submitter.name||p.submitter.email)+' · '+new Date(p.updated_at).toLocaleDateString('ko-KR'):''}</td>
-        <td class="py-1.5 px-2">${canEdit?`<button class="save-btn btn btn-primary !text-xs !px-2 !py-1">저장</button>`:''}</td>
+        <td class="py-2 px-2"><input class="fc fc-sm val-note border border-slate-300 rounded px-2 w-full" placeholder="메모" value="${p&&p.note?escapeHtml(p.note):''}" ${canEdit?'':'disabled'} /></td>
+        <td class="py-2 px-2"><input type="file" class="val-file text-xs" ${canEdit?'':'disabled'} />${p&&p.attachment_path?`<a href="#" class="download-link text-xs text-blue-600 underline ml-1 block truncate max-w-[120px]" data-path="${p.attachment_path}" data-name="${escapeHtml(p.attachment_name||'첨부파일')}">${escapeHtml(p.attachment_name||'첨부확인')}</a>`:''}</td>
+        <td class="py-2 px-2 text-xs text-slate-400">${p&&p.submitter?escapeHtml(p.submitter.name||p.submitter.email)+' · '+new Date(p.updated_at).toLocaleDateString('ko-KR'):''}</td>
+        <td class="py-2 px-2">${canEdit?`<button class="save-btn btn btn-primary !text-xs !px-2 !py-1">저장</button>`:''}</td>
       </tr>`;
     }).join("");
     let goalHint;
@@ -631,7 +631,7 @@ async function loadMetricsForGoal(goalId) {
     else if (isQualitative) goalHint = "진척도(%) 자가평가로 관리";
     else {
       const parts = [];
-      if (m.target_value !== null && m.target_value !== undefined) parts.push(`올해 목표 ${m.target_value}${unit}`);
+      if (m.target_value !== null && m.target_value !== undefined) parts.push(`올해 목표 ${fmtNum(m.target_value)}${unit}`);
       if (metricsWithPeriodTargets.has(m.id)) parts.push("기간별 목표값 설정됨");
       goalHint = parts.length ? parts.join(" · ") : `목표값 미설정 ${unit}`;
     }
@@ -646,7 +646,7 @@ async function loadMetricsForGoal(goalId) {
       </div>
       ${(isMilestone || isQualitative) ? "" : `<p class="text-[11px] mb-2 ${accum === 'latest' ? 'text-blue-600' : 'text-slate-400'}">${ACCUMULATION_INPUT_HINT[accum]}</p>`}
       <div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead><tr class="text-left text-xs text-slate-400"><th class="px-2 py-1 w-[104px]">기간</th><th class="px-2 py-1">목표</th><th class="px-2 py-1">실적</th><th class="px-2 py-1">메모</th><th class="px-2 py-1">증빙파일</th><th class="px-2 py-1">입력자</th><th></th></tr></thead>
+        <thead><tr class="text-left text-xs text-slate-400"><th class="px-2 py-2 w-[104px]">기간</th><th class="px-2 py-2">목표</th><th class="px-2 py-2">실적</th><th class="px-2 py-2">메모</th><th class="px-2 py-2">증빙파일</th><th class="px-2 py-2">입력자</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
     </div>`;

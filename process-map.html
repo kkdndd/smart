@@ -131,7 +131,7 @@ function detailCardHtml(s) {
     </div>
     <p class="text-[13px] leading-relaxed mb-3" style="color:var(--text-secondary)">${escapeHtml(s.desc)}</p>
     ${s.clickable
-      ? `<a href="${s.href}" class="btn btn-primary !text-[12.5px]">${escapeHtml(s.linkLabel)} →</a>`
+      ? `<a href="${s.href}" class="btn btn-primary !text-[13px]">${escapeHtml(s.linkLabel)} →</a>`
       : `<p class="text-[12px]" style="color:var(--text-tertiary)">이 단계는 ${escapeHtml(s.owner)}만 접근할 수 있는 화면입니다.</p>`}
   </div>`;
 }

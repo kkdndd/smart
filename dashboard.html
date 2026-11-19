@@ -48,35 +48,83 @@
   <!-- 보는 범위를 좁히는 필터 (다른 화면으로 옮겨가도 유지됨) -->
   <div id="filter-bar"></div>
 
-  <!-- 표를 읽기 전에 결론을 한 문장으로 -->
-  <div class="card p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-[14px] font-medium flex-1 min-w-[280px]" id="lead-line" style="color:var(--text-primary)"></p>
-    <label class="flex items-center gap-2 text-[12.5px] whitespace-nowrap" style="color:var(--text-secondary)">
-      <input type="checkbox" id="scope-toggle" /> 작성 중인 목표까지 포함
-    </label>
+  <!--
+    화면 순서는 경영진이 묻는 순서를 따른다.
+      ① 지금 KPI 달성률이 얼마인가        (큰 숫자 하나 + 전월 대비)
+      ② 문제가 되는 KPI 가 몇 개인가       (신호등 — 정의를 함께 적는다)
+      ③ 그래서 어느 KPI 인가               (나쁜 것부터 표로)
+      ④ 흐름은 어떤가, 어디가 뒤처지는가    (추이 · 조직별 비교)
+    계획을 어디까지 세웠는지(작성·검토·확정 건수)는 관리용 정보라 맨 아래에 접어 둔다.
+  -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 mb-3">
+    <div class="card p-5 lg:col-span-5" id="hero-card"></div>
+    <div class="card p-5 lg:col-span-7">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <p class="dash-h">KPI 신호등 <span id="signal-sub"></span></p>
+        <label class="flex items-center gap-2 text-[12px] whitespace-nowrap" style="color:var(--text-secondary)">
+          <input type="checkbox" id="scope-toggle" /> 작성 중인 목표까지 포함
+        </label>
+      </div>
+      <div class="signal-grid" id="signal-tiles"></div>
+      <p class="signal-legend" id="signal-legend"></p>
+    </div>
   </div>
+  <p class="text-[12px] mb-4 px-1" id="lead-line" style="color:var(--text-secondary)"></p>
 
-  <!-- 핵심 요약 -->
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4" id="summary-cards"></div>
-
-  <!-- 경영진용 위험 신호 -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6" id="risk-cards"></div>
-
-  <!-- 차트: 상태별 목표 분포 / 계열사·사업부별 달성률 -->
+  <!-- ④ 흐름과 비교 -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6">
-    <div class="card p-4">
-      <p class="text-[13px] font-semibold mb-2" style="color:var(--text-primary)">상태별 목표 분포</p>
-      <div id="status-chart-wrap" style="height:220px; position:relative;">
-        <canvas id="status-chart"></canvas>
+    <div class="card p-5">
+      <p class="dash-h mb-2">월별 KPI 달성률 추이</p>
+      <div id="trend-chart-wrap" style="height:220px; position:relative;">
+        <canvas id="trend-chart"></canvas>
       </div>
     </div>
-    <div class="card p-4">
-      <p class="text-[13px] font-semibold mb-2" id="rate-chart-title" style="color:var(--text-primary)">계열사별 평균 달성률</p>
+    <div class="card p-5">
+      <p class="dash-h mb-2" id="rate-chart-title">계열사별 KPI 달성률</p>
       <div id="rate-chart-wrap" style="height:220px; position:relative;">
         <canvas id="rate-chart"></canvas>
       </div>
     </div>
   </div>
+
+  <!-- 계획 수립 현황 — 몇 건을 썼고 몇 건이 확정됐는지. 진척 관리와는 다른 질문이라 접어 둔다 -->
+  <details class="acc card p-4 mb-6" id="plan-status">
+    <summary class="flex items-center justify-between">
+      <span class="flex items-center gap-2 dash-h">
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        계획 수립 현황
+      </span>
+      <span class="text-[12px]" id="plan-status-sub" style="color:var(--text-tertiary)"></span>
+    </summary>
+    <div class="mt-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4" id="summary-cards"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div class="card p-4">
+          <p class="text-[13px] font-semibold mb-2" style="color:var(--text-primary)">상태별 목표 분포</p>
+          <div id="status-chart-wrap" style="height:200px; position:relative;">
+            <canvas id="status-chart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3" id="risk-cards"></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 먼저 봐야 할 KPI — 나쁜 것부터. 계획 수립 현황처럼 기본은 접어 두고,
+       신호등 칸을 누르면 펼쳐지면서 그 KPI만 보여준다. -->
+  <details class="acc card p-4 mb-6" id="exception-card">
+    <summary class="flex flex-wrap items-center justify-between gap-2">
+      <span class="flex items-center gap-2 dash-h">
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        <span id="exception-title" style="margin-left:0;font-size:inherit;font-weight:inherit;color:inherit">먼저 봐야 할 KPI</span>
+      </span>
+      <span class="text-[12px]" id="exception-count" style="color:var(--text-tertiary)"></span>
+    </summary>
+    <div class="mt-4">
+      <p class="text-[12px] mb-3" id="exception-sub" style="color:var(--text-tertiary)"></p>
+      <div id="exception-root"></div>
+    </div>
+  </details>
 
   <!-- 회사별 현황 한눈에 보기 -->
   <div id="company-overview-section" class="mb-6">
@@ -87,7 +135,7 @@
   <div class="flex items-center justify-between mb-3">
     <h2 class="text-[15px] font-semibold" style="color:var(--text-primary)">계열사별 목표 현황</h2>
     <input id="search-input" type="text" placeholder="목표/지표/회사 검색"
-      class="text-[13px] border rounded-lg px-3 py-1.5 w-56" style="border-color:var(--border)" />
+      class="fc border rounded-lg px-3 w-56" style="border-color:var(--border)" />
   </div>
 
   <div id="panel-root" class="space-y-3"></div>
@@ -100,7 +148,10 @@ let PROFILE, ALL_GOALS = [], ALL_GOALS_FULL = [], ALL_METRICS = [], LATEST_PROGR
 // 기본은 확정된 목표만. 작성 중인 목표까지 보려면 토글을 켠다.
 let SHOW_ALL = false;
 const YEAR = getSelectedYear();
-let statusChartInstance = null, rateChartInstance = null;
+let statusChartInstance = null, rateChartInstance = null, trendChartInstance = null;
+let LAST_ENTRY_AT = null;       // 가장 최근에 실적이 입력된 시각 (숫자가 얼마나 최신인지 알려주기 위해)
+let SIGNAL_FILTER = "attention"; // 표에 무엇을 보여줄지: attention(주의+위험+밀린 것) | good | warn | risk | none | all
+let EXC_EXPANDED = false;
 
 // 기존 배지(STATUS_BADGE_CLASS)와 완전히 동일한 색으로 맞춰, 페이지 안에서 같은 상태가 다른 색으로 보이지 않도록 함
 // Chart.js는 CSS 변수를 못 읽으므로 토큰 이름만 적어두고, 쓸 때 cssVar()로 실제 값을 꺼낸다
@@ -173,6 +224,7 @@ const centerTextPlugin = {
     SEARCH = e.target.value.trim().toLowerCase();
     renderGroups();
   });
+  document.getElementById("plan-status").addEventListener("toggle", (e) => { if (e.target.open) renderStatusChart(); });
   document.getElementById("scope-toggle").addEventListener("change", (e) => {
     SHOW_ALL = e.target.checked;
     applyScope();
@@ -196,10 +248,10 @@ async function renderMyTaskStrip() {
          style="border-color:${urgent ? "var(--red)" : "var(--border)"}">
         <span class="task-dot" style="background:${urgent ? "var(--red)" : "var(--blue)"}"></span>
         <span class="flex-1 min-w-0">
-          <span class="text-[13.5px] font-semibold block" style="color:var(--text-primary)">${escapeHtml(top.title)}</span>
-          <span class="text-[11.5px] block" style="color:var(--text-secondary)">${escapeHtml(top.sub)}${rest > 0 ? ` · 그 밖에 ${rest}가지가 더 있습니다` : ""}</span>
+          <span class="text-[14px] font-semibold block" style="color:var(--text-primary)">${escapeHtml(top.title)}</span>
+          <span class="text-[12px] block" style="color:var(--text-secondary)">${escapeHtml(top.sub)}${rest > 0 ? ` · 그 밖에 ${rest}가지가 더 있습니다` : ""}</span>
         </span>
-        <span class="text-[12.5px] whitespace-nowrap" style="color:var(--accent)">나의 할 일 ›</span>
+        <span class="text-[13px] whitespace-nowrap" style="color:var(--accent)">나의 할 일 ›</span>
       </a>`;
   } catch (e) {
     el.innerHTML = ""; // 띠는 보조 정보이므로 실패해도 대시보드는 그대로 보여준다
@@ -235,7 +287,7 @@ function renderLead() {
   const scopeWord = SHOW_ALL ? "전체 목표" : "확정된 목표";
   const parts = [];
   parts.push(SHOW_ALL ? `목표 ${total}건 중 ${approved}건이 확정됐습니다.` : `확정된 목표는 ${approved}건입니다 (전체 ${total}건).`);
-  if (rate !== null) parts.push(`${scopeWord}의 평균 달성률은 ${rate}%입니다.`);
+  if (rate !== null) parts.push(`${scopeWord}의 KPI 달성률은 ${rate}%입니다.`);
   else parts.push("아직 달성률을 계산할 실적이 없습니다.");
 
   // 달성률을 낼 수 없는 지표가 많으면 그 사실도 함께 알린다 (0%와는 다른 상황이다)
@@ -306,7 +358,10 @@ async function loadData() {
   const { data: progress } = await sb.from("progress_entries").select("*").in("goal_metric_id", metricIds).order("period", { ascending: false });
   LATEST_PROGRESS = {};
   ALL_PROGRESS_BY_KEY = {};
+  LAST_ENTRY_AT = null;
   (progress || []).forEach(p => {
+    const at = p.updated_at || p.created_at || null;
+    if (at && (!LAST_ENTRY_AT || at > LAST_ENTRY_AT)) LAST_ENTRY_AT = at;
     if (!LATEST_PROGRESS[p.goal_metric_id]) LATEST_PROGRESS[p.goal_metric_id] = p;
     ALL_PROGRESS_BY_KEY[p.goal_metric_id + "|" + p.period] = p;
   });
@@ -370,33 +425,318 @@ function rateUnknownReason(goal) {
     ? "목표값은 있지만 아직 입력된 실적이 없습니다"
     : "목표값이 없어 달성률을 계산할 수 없습니다. 목표를 열어 목표값을 채워주세요";
 }
+// 대시보드의 '달성률'은 **KPI(지표) 하나하나의 달성률을 평균**한 값이다.
+// 예전에는 목표별로 먼저 평균을 낸 뒤 다시 평균했는데, 그러면 지표가 1개인 목표와 6개인 목표가
+// 같은 무게가 되어 "KPI 달성률"이라는 말과 숫자가 어긋난다. 화면 어디서나 이 한 가지 정의만 쓴다.
 function avgRate(goalsSubset) {
-  const rates = goalsSubset.map(goalRate).filter(r => r !== null && r !== undefined);
+  const ids = new Set(goalsSubset.map(g => g.id));
+  const rates = ALL_METRICS.filter(m => ids.has(m.goal_id)).map(metricRate).filter(r => r !== null && r !== undefined);
   if (rates.length === 0) return null;
   return Math.round((rates.reduce((a,b)=>a+b,0) / rates.length) * 10) / 10;
 }
 
+// ============================================================
+//  KPI 달성률 — 큰 숫자 · 신호등 · 먼저 봐야 할 KPI · 추이
+// ============================================================
+function signalOf(rate) {
+  if (rate === null || rate === undefined) return "none";
+  return rate >= 90 ? "good" : rate >= 60 ? "warn" : "risk";
+}
+// 색만으로 구분하지 않는다. 색을 구분하기 어려운 사람도 모양으로 읽을 수 있어야 한다.
+const SIGNAL_META = {
+  good: { mark: "●", label: "정상", def: "90% 이상",  cls: "sig-good" },
+  warn: { mark: "▲", label: "주의", def: "60~90%",   cls: "sig-warn" },
+  risk: { mark: "■", label: "위험", def: "60% 미만",  cls: "sig-risk" },
+  none: { mark: "○", label: "실적 없음", def: "아직 입력 전", cls: "sig-none" }
+};
+
+// 지금 보고 있는 범위의 KPI 목록 (지표 한 줄 = 한 항목)
+function kpiList() {
+  const goalById = {};
+  ALL_GOALS.forEach(g => { goalById[g.id] = g; });
+  return ALL_METRICS.filter(m => goalById[m.goal_id]).map(m => {
+    const rate = metricRate(m);
+    return { m, g: goalById[m.goal_id], rate, signal: signalOf(rate), overdue: overdueMissingPeriods(m).length };
+  });
+}
+
+// 기간이 끝나는 달 (2026-03 → 3, 2026-Q2 → 6, 2026-H1 → 6, 2026-Y → 12)
+function periodEndMonth(period) {
+  if (/-Y$/.test(period)) return 12;
+  const h = period.match(/-H(\d)$/); if (h) return Number(h[1]) * 6;
+  const q = period.match(/-Q(\d)$/); if (q) return Number(q[1]) * 3;
+  return parseInt(period.slice(5, 7), 10);
+}
+
+// k월까지 입력된 실적만으로 계산한 달성률 (추이·전월 대비에 쓴다)
+function metricRateThrough(metric, monthK) {
+  const periods = periodsForYear(YEAR, metric.period_type).filter(p => periodEndMonth(p) <= monthK);
+  const entriesAsc = periods.map(p => ALL_PROGRESS_BY_KEY[metric.id + "|" + p]).filter(Boolean);
+  if (!entriesAsc.length) return null;
+  const ptMap = {};
+  periodsForYear(YEAR, metric.period_type).forEach(p => {
+    const v = ALL_PERIOD_TARGETS[metric.id + "|" + p];
+    if (v !== undefined && v !== null) ptMap[p] = v;
+  });
+  return achievementRate(metric, entriesAsc, ptMap, YEAR);
+}
+
+// 1월부터 지금까지, 달마다 "그때까지의 KPI 달성률"
+function monthlyTrend() {
+  const now = new Date();
+  const last = now.getFullYear() > YEAR ? 12 : now.getFullYear() < YEAR ? 0 : now.getMonth() + 1;
+  const metrics = kpiList().map(x => x.m);
+  const out = [];
+  for (let k = 1; k <= last; k++) {
+    const rates = metrics.map(m => metricRateThrough(m, k)).filter(r => r !== null && r !== undefined);
+    out.push(rates.length ? Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10 : null);
+  }
+  return out;
+}
+
+// 실적과 목표를 "지금까지 입력된 기간" 기준으로 묶은 값 (표의 실적 / 목표 칸)
+function metricYtd(m) {
+  const periods = periodsForYear(YEAR, m.period_type);
+  const entries = periods.map(p => ALL_PROGRESS_BY_KEY[m.id + "|" + p]).filter(Boolean);
+  if (m.metric_type === "milestone") {
+    const answered = entries.filter(e => e.milestone_achieved !== null && e.milestone_achieved !== undefined);
+    if (!answered.length) return null;
+    return { text: `${answered.filter(e => e.milestone_achieved === true).length} / ${answered.length} 완료` };
+  }
+  if (m.metric_type === "qualitative") {
+    const v = aggregateValues(entries.map(e => e.actual_value), "latest");
+    return v === null ? null : { text: `진척도 ${fmtNum(v)}%` };
+  }
+  const acc = accumulationOf(m);
+  const actuals = [], targets = [];
+  periods.forEach((p, i) => {
+    const e = ALL_PROGRESS_BY_KEY[m.id + "|" + p];
+    if (!e || e.actual_value === null || e.actual_value === undefined) return;
+    actuals.push(Number(e.actual_value));
+    const set = ALL_PERIOD_TARGETS[m.id + "|" + p];
+    targets.push((set !== undefined && set !== null) ? Number(set) : referencePeriodTarget(m, i, periods.length));
+  });
+  if (!actuals.length) return null;
+  const a = aggregateValues(actuals, acc), t = aggregateValues(targets, acc);
+  const unit = m.unit ? " " + m.unit : "";
+  return { text: `${fmtNum(a)} / ${fmtNum(t)}${unit}`, actual: a, target: t };
+}
+
+// 0~120% 눈금의 가는 막대. 60·90% 구간을 바탕색으로 깔아 숫자를 읽지 않아도 위치가 보이게 한다.
+function bulletHtml(rate, big) {
+  if (rate === null || rate === undefined) return `<div class="bullet ${big ? "bullet-lg" : ""} bullet-empty"></div>`;
+  const pct = Math.max(0, Math.min(120, rate)) / 120 * 100;
+  return `<div class="bullet ${big ? "bullet-lg" : ""}" title="${rate}% — 세로선이 목표(100%)">
+    <span class="bullet-fill ${SIGNAL_META[signalOf(rate)].cls}" style="width:${pct.toFixed(1)}%"></span>
+    <span class="bullet-mark"></span>
+  </div>`;
+}
+
+function renderHero() {
+  const el = document.getElementById("hero-card");
+  const list = kpiList();
+  const withRate = list.filter(x => x.rate !== null);
+  const rate = avgRate(ALL_GOALS);
+  const trend = monthlyTrend();
+  const cur = trend.length ? trend[trend.length - 1] : null;
+  const prev = trend.length > 1 ? trend[trend.length - 2] : null;
+  let delta = "";
+  if (cur !== null && prev !== null) {
+    const d = Math.round((cur - prev) * 10) / 10;
+    delta = d === 0 ? `<span class="hero-delta">전월과 같음</span>`
+      : `<span class="hero-delta ${d > 0 ? "ink-good" : "ink-risk"}">전월 대비 ${d > 0 ? "▲" : "▼"} ${Math.abs(d)}%p</span>`;
+  }
+  const fresh = LAST_ENTRY_AT
+    ? `최근 실적 입력 ${new Date(LAST_ENTRY_AT).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })}`
+    : "아직 입력된 실적이 없습니다";
+
+  el.innerHTML = `
+    <p class="dash-h">KPI 달성률</p>
+    <div class="flex items-end gap-3 mt-1 mb-3">
+      <span class="hero-num ${rate === null ? "" : SIGNAL_META[signalOf(rate)].cls}">${rate === null ? "–" : rate}<small>${rate === null ? "" : "%"}</small></span>
+      ${delta}
+    </div>
+    ${bulletHtml(rate, true)}
+    <div class="bullet-scale"><span style="left:0">0</span><span style="left:50%">60</span><span style="left:75%">90</span><span style="left:83.33%">100%</span></div>
+    <p class="hero-sub">${withRate.length
+      ? `실적이 들어온 KPI ${withRate.length}개의 평균입니다 (전체 ${list.length}개). 실적을 넣은 기간의 목표와 비교합니다.`
+      : `KPI ${list.length}개 중 실적이 들어온 것이 아직 없습니다.`}</p>
+    <p class="hero-fresh">${fresh}</p>`;
+}
+
+function renderSignal() {
+  const list = kpiList();
+  const count = k => list.filter(x => x.signal === k).length;
+  const overdueCells = list.reduce((s, x) => s + x.overdue, 0);
+  document.getElementById("signal-sub").textContent = `KPI ${list.length}개`;
+  document.getElementById("signal-tiles").innerHTML = ["good", "warn", "risk", "none"].map(k => {
+    const meta = SIGNAL_META[k];
+    return `<button type="button" class="signal-tile ${meta.cls} ${SIGNAL_FILTER === k ? "selected" : ""}" data-signal="${k}">
+      <span class="signal-label"><span class="signal-mark">${meta.mark}</span>${meta.label}</span>
+      <span class="signal-count">${count(k)}</span>
+      <span class="signal-def">${meta.def}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll("#signal-tiles .signal-tile").forEach(b => b.addEventListener("click", () => {
+    // 한 번 누르면 그 신호의 KPI만 펼쳐서 보여주고, 같은 칸을 다시 누르면 처음 상태로 돌아간다.
+    // '처음 상태'는 목록만 되돌리는 게 아니라 접힌 모습까지 포함한다 — 펼쳐진 채로 남으면
+    // 사용자는 아직 무언가가 걸려 있는 줄 안다.
+    const turningOff = SIGNAL_FILTER === b.dataset.signal;
+    SIGNAL_FILTER = turningOff ? "attention" : b.dataset.signal;
+    EXC_EXPANDED = false;
+    renderSignal(); renderExceptions();
+    const card = document.getElementById("exception-card");
+    if (turningOff) {
+      card.open = false;
+    } else {
+      card.open = true;   // 접혀 있으면 눌러도 아무 일도 안 일어난 것처럼 보이므로 펼친다
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }));
+  // 신호등 색이 무엇을 뜻하는지 항상 적어둔다. 정의가 없으면 '주의'를 사람마다 다르게 읽는다.
+  document.getElementById("signal-legend").innerHTML =
+    `달성률 = 실적 ÷ 목표 (실적을 넣은 기간끼리 비교). 칸을 누르면 아래 표가 그 KPI만 보여줍니다.` +
+    (overdueCells ? ` <a href="progress.html" class="signal-overdue">마감이 지났는데 비어 있는 칸 ${overdueCells}개 ›</a>` : "");
+}
+
+function renderExceptions() {
+  const root = document.getElementById("exception-root");
+  const all = kpiList();
+  const order = { risk: 0, warn: 1, none: 2, good: 3 };
+  let rows, title;
+  if (SIGNAL_FILTER === "attention") {
+    rows = all.filter(x => x.signal === "risk" || x.signal === "warn" || x.overdue > 0);
+    title = "먼저 봐야 할 KPI";
+  } else {
+    rows = all.filter(x => x.signal === SIGNAL_FILTER);
+    title = `${SIGNAL_META[SIGNAL_FILTER].mark} ${SIGNAL_META[SIGNAL_FILTER].label} KPI`;
+  }
+  // 나쁜 것부터. 같은 신호 안에서는 달성률이 낮은 순, 실적이 없으면 밀린 칸이 많은 순.
+  rows.sort((a, b) => (order[a.signal] - order[b.signal])
+    || ((a.rate === null ? 999 : a.rate) - (b.rate === null ? 999 : b.rate))
+    || (b.overdue - a.overdue));
+
+  document.getElementById("exception-title").textContent = title;
+  // 접혀 있어도 "몇 개가 문제인지"는 보여야 펼칠지 말지 정할 수 있다
+  const riskN = rows.filter(x => x.signal === "risk").length;
+  const warnN = rows.filter(x => x.signal === "warn").length;
+  const lateN = rows.filter(x => x.overdue > 0).length;
+  document.getElementById("exception-count").textContent = !rows.length ? "해당 없음"
+    : SIGNAL_FILTER === "attention"
+      ? [`${rows.length}개`, riskN ? `위험 ${riskN}` : "", warnN ? `주의 ${warnN}` : "", lateN ? `입력 밀림 ${lateN}` : ""].filter(Boolean).join(" · ")
+      : `${rows.length}개`;
+  document.getElementById("exception-sub").innerHTML = SIGNAL_FILTER === "attention"
+    ? "주의 · 위험이거나 입력이 밀린 KPI를 나쁜 것부터 보여줍니다"
+    : `<a href="#" id="exc-reset" style="color:var(--accent)">먼저 봐야 할 KPI로 돌아가기</a>`;
+  const reset = document.getElementById("exc-reset");
+  if (reset) reset.addEventListener("click", (e) => { e.preventDefault(); SIGNAL_FILTER = "attention"; renderSignal(); renderExceptions(); });
+
+  if (!rows.length) {
+    root.innerHTML = `<p class="text-[13px] py-6 text-center" style="color:var(--text-tertiary)">${
+      all.length === 0 ? "아직 KPI가 없습니다."
+      : SIGNAL_FILTER === "attention" ? "주의 · 위험인 KPI도, 밀린 입력도 없습니다."
+      : "여기에 해당하는 KPI가 없습니다."}</p>`;
+    return;
+  }
+
+  const LIMIT = 8;
+  const shown = EXC_EXPANDED ? rows : rows.slice(0, LIMIT);
+  const showCompany = isHoldco(PROFILE);
+  root.innerHTML = `<table class="kpi-table">
+    <thead><tr>
+      <th style="width:22%">${showCompany ? "계열사 · 사업부" : "사업부"}</th>
+      <th>KPI</th>
+      <th class="num" style="width:20%">실적 / 목표</th>
+      <th style="width:22%">달성률</th>
+      <th class="num" style="width:10%">밀린 입력</th>
+    </tr></thead>
+    <tbody>${shown.map(x => {
+      const meta = SIGNAL_META[x.signal];
+      const ytd = metricYtd(x.m);
+      const where = (showCompany ? escapeHtml(x.g.companies.name) + " · " : "")
+        + escapeHtml(x.g.business_units ? x.g.business_units.name : "전사 공통");
+      return `<tr onclick="window.location.href='goal-detail.html?id=${x.g.id}'">
+        <td class="kt-where">${where}</td>
+        <td>
+          <span class="kt-name">${escapeHtml(metricNameOf(x.m) || "지표명 없음")}</span>
+          <span class="kt-goal">${escapeHtml(x.g.strategy_name)}</span>
+        </td>
+        <td class="num">${ytd ? escapeHtml(ytd.text) : '<span class="kt-muted">' + (goalHasTarget(x.g) ? "실적 없음" : "목표값 없음") + "</span>"}</td>
+        <td>
+          <div class="kt-rate">
+            <span class="kt-pct ${meta.cls}"><span class="signal-mark">${meta.mark}</span>${x.rate === null ? "–" : x.rate + "%"}</span>
+            ${bulletHtml(x.rate, false)}
+          </div>
+        </td>
+        <td class="num">${x.overdue
+          ? `<a href="progress.html?goal=${x.g.id}" class="kt-overdue" onclick="event.stopPropagation()">${x.overdue}칸 ›</a>`
+          : '<span class="kt-muted">-</span>'}</td>
+      </tr>`;
+    }).join("")}</tbody></table>
+    ${rows.length > LIMIT ? `<button type="button" id="exc-more" class="kt-more">${EXC_EXPANDED ? "접기" : `나머지 ${rows.length - LIMIT}개 더 보기`}</button>` : ""}`;
+  const more = document.getElementById("exc-more");
+  if (more) more.addEventListener("click", () => { EXC_EXPANDED = !EXC_EXPANDED; renderExceptions(); });
+}
+
+function renderTrendChart() {
+  if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
+  const trend = monthlyTrend();
+  if (!trend.some(v => v !== null)) { chartEmptyState("trend-chart-wrap", "trend-chart", "실적이 쌓이면 달마다의 흐름이 그려집니다"); return; }
+  document.getElementById("trend-chart-wrap").innerHTML = `<canvas id="trend-chart"></canvas>`;
+  const labels = Array.from({ length: 12 }, (_, i) => `${i + 1}월`);
+  const data = labels.map((_, i) => (i < trend.length ? trend[i] : null));
+  trendChartInstance = new Chart(document.getElementById("trend-chart").getContext("2d"), {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "KPI 달성률", data, borderColor: cssVar("--accent"), backgroundColor: cssVar("--accent-soft"),
+        fill: true, tension: .25, pointRadius: 3, spanGaps: true },
+      { label: "정상 기준 90%", data: labels.map(() => 90), borderColor: cssVar("--green"), borderDash: [4, 4],
+        borderWidth: 1, pointRadius: 0, fill: false }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: { beginAtZero: true, suggestedMax: 100, ticks: { callback: v => v + "%", font: { size: 11 } }, grid: { color: cssVar("--neutral-soft") } }
+      },
+      plugins: {
+        legend: { labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y === null ? "-" : c.parsed.y + "%"}` } },
+        datalabels: { display: false }
+      }
+    }
+  });
+}
+
 function render() {
+  renderHero();
+  renderSignal();
+  renderExceptions();
+  renderTrendChart();
+  renderRateChart();
   renderSummary();
   renderRiskCards();
   renderStatusChart();
-  renderRateChart();
   renderCompanyOverview();
   renderGroups();
 }
 
 function chartEmptyState(wrapId, canvasId, message) {
   const wrap = document.getElementById(wrapId);
-  wrap.innerHTML = `<div class="h-full flex items-center justify-center text-[12.5px]" style="color:var(--text-tertiary)">${message}</div>`;
+  wrap.innerHTML = `<div class="h-full flex items-center justify-center text-[13px]" style="color:var(--text-tertiary)">${message}</div>`;
 }
 
 function renderStatusChart() {
   if (statusChartInstance) { statusChartInstance.destroy(); statusChartInstance = null; }
-  if (ALL_GOALS.length === 0) { chartEmptyState("status-chart-wrap", "status-chart", "표시할 목표가 없습니다"); return; }
+  // 상태 분포는 '확정된 목표만' 토글과 무관하게 회사·사업부 범위의 전체 목표로 센다
+  // (토글을 따르면 확정·잠금 외 상태가 항상 0건이 되어 버린다)
+  const base = ALL_GOALS_SCOPED();
+  if (base.length === 0) { chartEmptyState("status-chart-wrap", "status-chart", "표시할 목표가 없습니다"); return; }
   document.getElementById("status-chart-wrap").innerHTML = `<canvas id="status-chart"></canvas>`;
 
   const order = ["draft", "submitted", "company_approved", "revision_requested", "approved", "locked"];
-  const counts = order.map(s => ALL_GOALS.filter(g => g.status === s).length);
+  const counts = order.map(s => base.filter(g => g.status === s).length);
   // 0건인 상태는 도넛 조각에서 제외 (빈 슬라이스는 시각적으로 의미가 없음)
   const labels = [], data = [], colors = [], shown = [];
   order.forEach((s, i) => {
@@ -406,7 +746,7 @@ function renderStatusChart() {
   // 상태별 조각에서 바로 그 상태의 목록으로 들어갈 수 있게 한다
   const TAB_OF_STATUS = {
     draft: "draft", submitted: "waiting", company_approved: "waiting",
-    revision_requested: "mine", approved: "approved", locked: "approved"
+    revision_requested: "draft", approved: "approved", locked: "approved"
   };
 
   const ctx = document.getElementById("status-chart").getContext("2d");
@@ -433,7 +773,7 @@ function renderRateChart() {
   if (rateChartInstance) { rateChartInstance.destroy(); rateChartInstance = null; }
 
   const holdco = isHoldco(PROFILE);
-  document.getElementById("rate-chart-title").textContent = holdco ? "계열사별 평균 달성률" : "사업부별 평균 달성률";
+  document.getElementById("rate-chart-title").textContent = holdco ? "계열사별 KPI 달성률" : "사업부별 KPI 달성률";
 
   let groups;
   if (holdco) {
@@ -456,9 +796,9 @@ function renderRateChart() {
 
   const rows = groups.map(x => ({ name: x.name, rate: avgRate(x.goals) }))
     .filter(x => x.rate !== null)
-    .sort((a, b) => b.rate - a.rate); // 달성률 내림차순: 잘하는 곳이 위로
+    .sort((a, b) => a.rate - b.rate); // 낮은 곳이 위로: 먼저 봐야 할 조직부터 눈에 들어오게
 
-  if (rows.length === 0) { chartEmptyState("rate-chart-wrap", "rate-chart", "달성률을 계산할 실적 데이터가 없습니다"); return; }
+  if (rows.length === 0) { chartEmptyState("rate-chart-wrap", "rate-chart", "실적이 들어오면 조직별로 비교됩니다"); return; }
   document.getElementById("rate-chart-wrap").innerHTML = `<canvas id="rate-chart"></canvas>`;
 
   const ctx = document.getElementById("rate-chart").getContext("2d");
@@ -480,7 +820,7 @@ function renderRateChart() {
       },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: (c) => `달성률 ${c.raw}% — 눌러서 목록 보기` } },
+        tooltip: { callbacks: { label: (c) => `KPI 달성률 ${c.raw}% — 눌러서 목록 보기` } },
         datalabels: {
           display: true, anchor: "end", align: "end", color: cssVar("--text-primary"),
           font: { size: 11, weight: "bold" }, formatter: (v) => v + "%"
@@ -494,24 +834,27 @@ function renderCompanyOverview() {
   const section = document.getElementById("company-overview-section");
   if (!isHoldco(PROFILE)) { section.classList.add("hidden"); return; }
 
+  // 상태 배지·목표 건수는 전체 목표(회사·사업부 범위)로, 달성률·위험은 화면 범위(ALL_GOALS)로 계산한다
   const companies = {};
-  ALL_GOALS.forEach(g => {
-    if (!companies[g.company_id]) companies[g.company_id] = { name: g.companies.name, goals: [] };
+  ALL_GOALS_SCOPED().forEach(g => {
+    if (!companies[g.company_id]) companies[g.company_id] = { name: g.companies.name, goals: [], kpiGoals: [] };
     companies[g.company_id].goals.push(g);
   });
+  const inView = new Set(ALL_GOALS.map(g => g.id));
+  Object.values(companies).forEach(c => { c.kpiGoals = c.goals.filter(g => inView.has(g.id)); });
 
   const statusCount = (goals, status) => goals.filter(g => g.status === status).length;
 
   document.getElementById("company-overview-cards").innerHTML = Object.entries(companies).map(([companyId, c]) => {
-    const r = avgRate(c.goals);
-    const atRisk = c.goals.filter(g => { const rr = goalRate(g); return rr !== null && rr < 60; }).length;
+    const r = avgRate(c.kpiGoals);
+    const atRisk = c.kpiGoals.filter(g => { const rr = goalRate(g); return rr !== null && rr < 60; }).length;
     const approved = statusCount(c.goals, "approved") + statusCount(c.goals, "locked");
     const submitted = statusCount(c.goals, "submitted") + statusCount(c.goals, "company_approved"); // 계열사·지주사 검토 대기 합계
     const revision = statusCount(c.goals, "revision_requested");
     const draft = statusCount(c.goals, "draft");
     // 상태 배지도 각각 그 상태의 목록으로 들어가는 길이다
     const chip = (label, n, cls, tab) => n
-      ? `<a href="${goalsLink({ tab, companyId })}" class="badge ${cls} !text-[10px] hover:brightness-95" onclick="event.stopPropagation()">${label} ${n}</a>` : '';
+      ? `<a href="${goalsLink({ tab, companyId })}" class="badge ${cls} !text-[11px] hover:brightness-95" onclick="event.stopPropagation()">${label} ${n}</a>` : '';
 
     return `<div class="card p-4 cursor-pointer risk-card" onclick="focusCompany('${companyId}')">
       <div class="flex items-center justify-between mb-2">
@@ -522,7 +865,7 @@ function renderCompanyOverview() {
       <div class="flex flex-wrap gap-1">
         ${chip("확정", approved, STATUS_BADGE_CLASS.approved, "approved")}
         ${chip("검토대기", submitted, STATUS_BADGE_CLASS.submitted, "waiting")}
-        ${chip("수정요청", revision, STATUS_BADGE_CLASS.revision_requested, "mine")}
+        ${chip("수정요청", revision, STATUS_BADGE_CLASS.revision_requested, "draft")}
         ${chip("작성 중", draft, STATUS_BADGE_CLASS.draft, "draft")}
       </div>
     </div>`;
@@ -548,11 +891,20 @@ function drillToGroup(name) {
 
 // 숫자는 전부 눌러서 그 목록으로 들어갈 수 있다.
 // 현황에서 이상한 숫자를 발견했을 때 "그래서 어느 건인데?"로 바로 넘어가는 길이 있어야 한다.
+// 회사·사업부 필터만 적용한 전체 목표 (확정 여부 토글과 무관하게 계획 수립 현황을 말할 때 쓴다)
+function ALL_GOALS_SCOPED() {
+  const f = getFilter();
+  return ALL_GOALS_FULL.filter(g =>
+    (!f.companyId || g.company_id === f.companyId) && (!f.buId || g.business_unit_id === f.buId));
+}
+
 function renderSummary() {
-  const total = ALL_GOALS.length;
-  const approved = ALL_GOALS.filter(g => g.status === "approved" || g.status === "locked").length;
-  const submitted = ALL_GOALS.filter(g => g.status === "submitted" || g.status === "company_approved").length;
-  const rate = avgRate(ALL_GOALS);
+  // 계획을 어디까지 세웠는지는 '확정된 목표만 보기' 토글과 무관하게 전체 건수로 말한다.
+  // (토글을 따르면 "전체 목표"가 확정 건수와 같아져 버린다)
+  const base = ALL_GOALS_SCOPED();
+  const total = base.length;
+  const approved = base.filter(g => g.status === "approved" || g.status === "locked").length;
+  const submitted = base.filter(g => g.status === "submitted" || g.status === "company_approved").length;
 
   const cell = (label, value, href, hint, colorClass) => `
     <a href="${href}" class="card p-4 drill">
@@ -567,13 +919,17 @@ function renderSummary() {
     cell("확정", `${approved}<span class="text-sm font-normal" style="color:var(--text-tertiary)"> / ${total}</span>`,
          goalsLink({ tab: "approved" }), "확정 목록") +
     cell("검토대기", submitted, goalsLink({ tab: "waiting" }), "검토 목록") +
-    cell("평균 달성률", rate===null?'-':rate+'%', "#panel-root", "상세 보기",
-         rate===null?'':(rate>=90?'ink-good':rate>=60?'ink-warn':'ink-risk'));
+    cell("작성 중 · 수정요청", base.filter(g => g.status === "draft" || g.status === "revision_requested").length,
+         goalsLink({ tab: "draft" }), "작성 중 목록");
+  const revision = base.filter(g => g.status === "revision_requested").length;
+  document.getElementById("plan-status-sub").textContent =
+    `전체 ${total}건 · 확정 ${approved}건 · 검토대기 ${submitted}건` + (revision ? ` · 수정요청 ${revision}건` : "");
 }
 
 function renderRiskCards() {
   const atRisk = ALL_GOALS.filter(g => { const r = goalRate(g); return r !== null && r < 60; });
-  const revisionNeeded = ALL_GOALS.filter(g => g.status === "revision_requested");
+  // 수정요청은 아직 확정 전 상태이므로 '확정된 목표만' 토글과 무관하게 전체 목표에서 찾는다
+  const revisionNeeded = ALL_GOALS_SCOPED().filter(g => g.status === "revision_requested");
   // 마감일(월별: 다음달 말일 / 분기별: 분기 종료월의 다음달 말일)이 지났는데도 실적이 입력되지 않은 (지표·기간)이 있는 목표
   const activeGoals = ALL_GOALS.filter(g => g.status === "approved" || g.status === "locked");
   const overdueMap = new Map();
@@ -597,14 +953,14 @@ function renderRiskCards() {
     opts = opts || {};
     const linkOf = opts.linkOf || (g => `goal-detail.html?id=${g.id}`);
     const more = list.length > 5 && opts.moreHref
-      ? `<a href="${opts.moreHref}" class="block text-[11.5px] mt-1.5 hover:underline" style="color:var(--accent)">${list.length}건 전체 보기 ›</a>` : "";
+      ? `<a href="${opts.moreHref}" class="block text-[12px] mt-1.5 hover:underline" style="color:var(--accent)">${list.length}건 전체 보기 ›</a>` : "";
     return `<div class="card risk-card p-4">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[13px] font-semibold" style="color:var(--text-primary)">${title}</span>
         <span class="badge" style="background:${tone.bg};color:${tone.fg}">${list.length}건</span>
       </div>
       <div class="space-y-1.5 max-h-32 overflow-y-auto">
-        ${list.slice(0,5).map(g => `<a href="${linkOf(g)}" class="block text-[12.5px] truncate hover:underline" style="color:var(--text-secondary)">${escapeHtml(g.companies.name)} · ${escapeHtml(g.strategy_name)}${opts.suffixFn ? opts.suffixFn(g) : ''}</a>`).join("")
+        ${list.slice(0,5).map(g => `<a href="${linkOf(g)}" class="block text-[13px] truncate hover:underline" style="color:var(--text-secondary)">${escapeHtml(g.companies.name)} · ${escapeHtml(g.strategy_name)}${opts.suffixFn ? opts.suffixFn(g) : ''}</a>`).join("")
           || `<p class="text-[12px]" style="color:var(--text-tertiary)">${emptyMsg}</p>`}
       </div>
       ${more}
@@ -612,10 +968,8 @@ function renderRiskCards() {
   };
 
   document.getElementById("risk-cards").innerHTML =
-    card("달성률 60% 미만", atRisk, { bg: "var(--red-soft)", fg: "var(--red)" }, "위험 목표가 없습니다",
-      { moreHref: goalsLink({ tab: "approved" }) }) +
     card("수정요청 대기중", revisionNeeded, { bg: "var(--amber-soft)", fg: "var(--amber)" }, "없음",
-      { moreHref: goalsLink({ tab: "mine" }) }) +
+      { moreHref: goalsLink({ tab: "draft" }) }) +
     card("실적 미입력 목표 (마감 경과)", noProgress, { bg: "var(--blue-soft)", fg: "var(--blue)" }, "마감 경과 미입력 없음",
       {
         // 바로 그 목표의 실적 입력 화면으로 (현황이 아니라)
@@ -665,8 +1019,8 @@ function renderGroups() {
           <span class="dot mt-1.5 ${rateDotClass(rate)}"></span>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-[13.5px] font-medium truncate" style="color:var(--text-primary)">${escapeHtml(g.strategy_name)}</span>
-              <span class="badge ${STATUS_BADGE_CLASS[g.status]} !text-[10px]">${STATUS_LABEL[g.status]}</span>
+              <span class="text-[14px] font-medium truncate" style="color:var(--text-primary)">${escapeHtml(g.strategy_name)}</span>
+              <span class="badge ${STATUS_BADGE_CLASS[g.status]} !text-[11px]">${STATUS_LABEL[g.status]}</span>
             </div>
             <p class="text-[12px] truncate" style="color:var(--text-secondary)">${escapeHtml(goalMetricNames(g, goalMetrics(g)) || 'KPI 지표 미등록')}</p>
           </div>
@@ -688,9 +1042,9 @@ function renderGroups() {
 
     return `<details id="company-block-${companyId}" class="acc card p-2" open>
       <summary class="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-[var(--surface-hover)]">
-        <span class="flex items-center gap-2 text-[14.5px] font-semibold" style="color:var(--text-primary)">
+        <span class="flex items-center gap-2 text-[14px] font-semibold" style="color:var(--text-primary)">
           <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-          ${escapeHtml(c.name)}<span class="text-[12.5px] font-normal" style="color:var(--text-tertiary)">· 목표 ${c.goals.length}건</span>
+          ${escapeHtml(c.name)}<span class="text-[13px] font-normal" style="color:var(--text-tertiary)">· 목표 ${c.goals.length}건</span>
         </span>
         <span class="badge ${rateColorClass(r)}">${r===null?'실적없음':r+'%'}</span>
       </summary>

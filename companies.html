@@ -22,7 +22,7 @@
       모든 연도에서 감추려면 [전체 숨김]을 쓰세요. 연결된 데이터가 전혀 없는 계열사만 완전 삭제할 수 있습니다.
     </p>
     <div class="flex gap-2">
-      <input id="new-name" placeholder="새 계열사명 (예: 대교에듀피아)" class="flex-1 border border-slate-300 rounded px-3 py-2 text-sm" />
+      <input id="new-name" placeholder="새 계열사명 (예: 대교에듀피아)" class="fc flex-1 border border-slate-300 rounded px-3" />
       <button id="add-btn" class="btn btn-primary !text-sm whitespace-nowrap">+ 계열사 등록</button>
     </div>
     <p id="add-msg" class="text-xs mt-2 hidden"></p>
@@ -94,7 +94,7 @@ async function load() {
     const removable = s.bu === 0 && s.goal === 0 && s.profile === 0;
     const visibleNow = isVisibleInYear(c, getSelectedYear());
     return `<tr class="border-b border-slate-100 ${c.is_active ? '' : 'bg-slate-50'}" data-id="${c.id}">
-      <td class="py-2 px-3"><input class="c-name border border-slate-300 rounded px-2 py-1 text-sm w-44 ${c.is_active?'':'text-slate-400'}" value="${escapeHtml(c.name)}" /></td>
+      <td class="py-2 px-3"><input class="fc fc-sm c-name border border-slate-300 rounded px-2 w-44 ${c.is_active?'':'text-slate-400'}" value="${escapeHtml(c.name)}" /></td>
       <td class="py-2 px-3 text-xs text-slate-500">${c.is_holding ? '지주사' : '계열사'}</td>
       <td class="py-2 px-3 text-slate-600">${s.bu}</td>
       <td class="py-2 px-3 text-slate-600">${s.goal}</td>
@@ -108,7 +108,7 @@ async function load() {
           <button onclick="saveRange('${c.id}')" class="text-[11px] text-slate-700 underline ml-1">적용</button>
         </div>
         <span class="badge ${visibleNow ? 'badge-on' : 'badge-off'}">${activeRangeLabel(c)}</span>
-        <span class="text-[10px] text-slate-400 ml-1">${getSelectedYear()}년 ${visibleNow ? '노출' : '미노출'}</span>
+        <span class="text-[11px] text-slate-400 ml-1">${getSelectedYear()}년 ${visibleNow ? '노출' : '미노출'}</span>
       </td>
       <td class="py-2 px-3 text-right whitespace-nowrap">
         <button onclick="renameCompany('${c.id}')" class="text-xs text-slate-700 underline mr-3">이름 저장</button>
