@@ -123,25 +123,35 @@ function renderActions() {
   const canReviewNow = turn === "review" || turn === "approve";
   const canEdit = canEditGoal(PROFILE, GOAL);
 
+  // 실적은 확정된 목표에만 넣는다. 확정 전 목표에 실적 버튼을 보여주면 계획이 바뀔 수 있는 상태에서 실적이 쌓인다.
+  const confirmed = GOAL.status === "approved" || GOAL.status === "locked";
+  const canInput = confirmed && canWriteGoals(PROFILE);
+  const writeTurn = canEdit && (turn === "write" || turn === "fix");
+
   const primary = canReviewNow
     ? `<a href="review.html?goal=${GOAL.id}" class="btn btn-primary !text-sm !py-1.5">검토하기</a>`
-    : canEdit && (turn === "write" || turn === "fix")
+    : writeTurn
       ? `<a href="goal-form.html?id=${GOAL.id}" class="btn btn-primary !text-sm !py-1.5">${turn === "fix" ? "보완해서 다시 내기" : "이어서 작성"}</a>`
-      : `<a href="progress.html?goal=${GOAL.id}" class="btn btn-primary !text-sm !py-1.5">진행실적 입력</a>`;
+      : canInput
+        ? `<a href="progress.html?goal=${GOAL.id}" class="btn btn-primary !text-sm !py-1.5">진행실적 입력</a>`
+        : "";
 
   const rest = [];
-  if (!canReviewNow && !(canEdit && (turn === "write" || turn === "fix"))) {
-    // 주 버튼이 '실적 입력'으로 갔을 때만 수정이 보조로 내려온다
-    if (canEdit) rest.push(`<a href="goal-form.html?id=${GOAL.id}" class="btn btn-ghost !text-sm !py-1.5">수정</a>`);
-  } else {
+  if (canInput && (canReviewNow || writeTurn)) {
     rest.push(`<a href="progress.html?goal=${GOAL.id}" class="btn btn-ghost !text-sm !py-1.5">진행실적 입력</a>`);
+  }
+  if (canEdit && !writeTurn) {
+    rest.push(`<a href="goal-form.html?id=${GOAL.id}" class="btn btn-ghost !text-sm !py-1.5">수정</a>`);
   }
   if (canWriteGoals(PROFILE) && (GOAL.status === "approved" || GOAL.status === "locked")) {
     rest.push(`<a href="change-requests.html?goal=${GOAL.id}" class="btn btn-ghost !text-sm !py-1.5">변경요청</a>`);
   }
   // 제출취소: 사업부 담당자는 계열사 검토 전, 계열사 담당자는 지주사 검토 전까지 회수할 수 있다
-  const canWithdraw = (isBuStaff(PROFILE) && GOAL.status === "submitted")
-                   || (isCompanyStaff(PROFILE) && (GOAL.status === "submitted" || GOAL.status === "company_approved"));
+  // (계열사 검토 중인 사업부 목표는 계열사 담당자 입장에서 '내가 낸 것'이 아니므로 제출취소가 아니라 검토 버튼으로 처리한다)
+  const myBuGoal = isBuStaff(PROFILE) && GOAL.company_id === PROFILE.company_id
+                   && (PROFILE.business_unit_ids || []).includes(GOAL.business_unit_id);
+  const canWithdraw = (myBuGoal && GOAL.status === "submitted")
+                   || (isCompanyStaff(PROFILE) && GOAL.company_id === PROFILE.company_id && GOAL.status === "company_approved");
   if (canWithdraw) rest.push(`<button onclick="withdrawSubmission()" class="btn btn-danger !text-sm !py-1.5">제출취소</button>`);
   if (canDeleteGoal(PROFILE, GOAL)) rest.push(`<button onclick="deleteThisGoal()" class="btn btn-danger !text-sm !py-1.5">삭제</button>`);
 
@@ -208,7 +218,8 @@ async function deleteThisGoal() {
 
 async function withdrawSubmission() {
   // 지주사 검토 대기(company_approved)에서 회수하면 계열사 검토 단계로, 계열사 검토 대기에서 회수하면 임시저장으로 되돌린다
-  const nextStatus = GOAL.status === "company_approved" ? "submitted" : "draft";
+  // 단, 계열사 담당자가 직접 작성해 바로 지주사로 올린 목표는 '작성 중'으로 돌아가야 고칠 수 있다
+  const nextStatus = (GOAL.status === "company_approved" && GOAL.created_by !== PROFILE.id) ? "submitted" : "draft";
   const nextLabel = STATUS_LABEL[nextStatus];
   if (!confirm(`제출을 취소하고 '${nextLabel}' 상태로 되돌릴까요?`)) return;
   const { error: e1 } = await sb.from("goals").update({ status: nextStatus }).eq("id", GOAL.id);
@@ -497,9 +508,11 @@ function renderSummary(s) {
     ${tile("핵심지표", s.count + "개", s.noTarget ? `목표값 미설정 ${s.noTarget}개` : "목표값 모두 설정됨",
         s.noTarget ? "ink-warn" : "")}
     ${tile("실적 입력", `${s.filled}/${s.total}`, "기간")}
-    ${tile("마감 지난 미입력", s.overdue + "칸",
-        s.overdue ? `<a href="progress.html?goal=${GOAL.id}">지금 입력 ›</a>` : "밀린 입력 없음",
-        s.overdue ? "ink-risk" : "")}
+    ${(GOAL.status === "approved" || GOAL.status === "locked")
+      ? tile("마감 지난 미입력", s.overdue + "칸",
+          s.overdue ? `<a href="progress.html?goal=${GOAL.id}">지금 입력 ›</a>` : "밀린 입력 없음",
+          s.overdue ? "ink-risk" : "")
+      : tile("마감 지난 미입력", "–", "확정 후 입력합니다")}
   </div>`;
 }
 

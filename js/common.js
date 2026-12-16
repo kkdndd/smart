@@ -266,16 +266,19 @@ function canManageBusinessUnits(profile) {
   return isCompanyStaff(profile) || isHoldcoEditor(profile);
 }
 // 목표 하나에 대해 이 사용자가 손댈 수 있는지 (RLS와 동일한 규칙을 화면에서 미리 판단)
+// 내용 수정은 '작성 중'·'수정 요청됨'일 때만 가능하다.
+// 제출한 뒤에는 검토자가 보는 내용이 최종본이어야 하므로, 고치려면 먼저 제출취소를 해야 한다.
+// (DB의 can_edit_goal_content 함수·trg_guard_goal_content 트리거와 같은 규칙)
 function canEditGoal(profile, goal) {
   if (isHoldcoEditor(profile)) return true;
   if (isCompanyStaff(profile)) {
     return goal.company_id === profile.company_id
-      && ["draft", "submitted", "revision_requested", "company_approved"].includes(goal.status);
+      && ["draft", "revision_requested"].includes(goal.status);
   }
   if (isBuStaff(profile)) {
     return goal.company_id === profile.company_id
       && goal.business_unit_id && profile.business_unit_ids.includes(goal.business_unit_id)
-      && ["draft", "submitted", "revision_requested"].includes(goal.status);
+      && ["draft", "revision_requested"].includes(goal.status);
   }
   return false;
 }
@@ -1202,6 +1205,37 @@ function toast(message, kind, ms) {
 }
 function toastOk(msg) { return toast(msg, "ok"); }
 function toastError(msg) { return toast(msg, "error"); }
+
+// 예 / 아니오로 한 번 더 묻는 확인창. 브라우저 기본 confirm 은 '확인/취소'로만 나와서 따로 만든다.
+// 사용: if (!(await confirmYesNo("제출을 완료하시겠습니까?"))) return;
+function confirmYesNo(message, opts) {
+  opts = opts || {};
+  return new Promise(resolve => {
+    const wrap = document.createElement("div");
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:16px";
+    wrap.innerHTML = `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;max-width:380px;width:100%;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.12)">
+        <p style="font-size:15px;font-weight:600;color:var(--text-primary);margin:0 0 8px">${escapeHtml(message)}</p>
+        ${opts.detail ? `<p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px;line-height:1.6">${escapeHtml(opts.detail)}</p>` : ""}
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
+          <button type="button" data-ans="no" class="btn btn-secondary !text-[13px]">${escapeHtml(opts.noLabel || "아니오")}</button>
+          <button type="button" data-ans="yes" class="btn btn-primary !text-[13px]">${escapeHtml(opts.yesLabel || "예")}</button>
+        </div>
+      </div>`;
+    const done = ans => { document.removeEventListener("keydown", onKey); wrap.remove(); resolve(ans); };
+    const onKey = e => { if (e.key === "Escape") done(false); };
+    wrap.addEventListener("click", e => {
+      if (e.target === wrap) return done(false);
+      const b = e.target.closest("button[data-ans]");
+      if (b) done(b.dataset.ans === "yes");
+    });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector('button[data-ans="yes"]').focus();
+  });
+}
 
 // ============================================================
 //  화면 공통 조각

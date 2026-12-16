@@ -566,7 +566,12 @@ async function loadGoalContext(goalId) {
 }
 
 async function loadMetricsForGoal(goalId) {
-  const canEdit = !isHoldco(PROFILE);
+  // 실적은 확정된 목표에만 넣는다 (DB 권한도 같은 규칙으로 막혀 있다)
+  const goalRow = ALL_GOALS.find(x => x.id === goalId);
+  const confirmed = !!goalRow && (goalRow.status === "approved" || goalRow.status === "locked");
+  const canEdit = !isHoldco(PROFILE) && confirmed;
+  const notConfirmedNote = confirmed ? "" :
+    `<div class="card p-4 mb-3 text-[13px]" style="background:var(--amber-soft);color:var(--text-primary)">이 목표는 아직 확정 전입니다. 실적은 지주사 담당자가 최종 확정한 뒤에 입력할 수 있습니다.</div>`;
   const { data: metrics } = await sb.from("goal_metrics").select("*, kpi_definitions:kpi_definition_id(name,unit)").eq("goal_id", goalId);
   const metricIds = (metrics||[]).map(m=>m.id);
   let progressByKey = {};
@@ -582,7 +587,7 @@ async function loadMetricsForGoal(goalId) {
     });
   }
 
-  document.getElementById("metrics-container").innerHTML = (metrics||[]).map(m => {
+  document.getElementById("metrics-container").innerHTML = notConfirmedNote + (metrics||[]).map(m => {
     const periods = periodsForYear(YEAR, m.period_type);
     const isMilestone = m.metric_type === "milestone";
     const isQualitative = m.metric_type === "qualitative";

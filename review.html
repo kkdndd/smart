@@ -354,7 +354,7 @@ function cardHtml(goal, focused) {
         ${approveLabel}
       </button>
       <button onclick="doReview('${goal.id}','request_revision')" class="btn btn-secondary !text-[13px]">수정요청</button>
-      ${isHoldcoEditor(PROFILE) ? `<button onclick="doReview('${goal.id}','reject')" class="btn btn-secondary !text-[13px]" style="color:var(--red)">반려</button>` : ""}
+      ${(isHoldcoEditor(PROFILE) || isCompanyStaff(PROFILE)) ? `<button onclick="doReview('${goal.id}','reject')" class="btn btn-secondary !text-[13px]" style="color:var(--red)">반려</button>` : ""}
     </div>
   </div>`;
 }
@@ -364,9 +364,14 @@ async function doReview(goalId, action) {
   const target = document.getElementById("target-" + goalId).value;
 
   if ((action === "request_revision" || action === "reject") && !comment) {
-    toastError("무엇을 고쳐야 하는지 적어주세요. 작성자에게 그대로 전달됩니다.");
+    toastError(action === "reject"
+      ? "반려 사유를 적어주세요. 작성자에게 그대로 전달됩니다."
+      : "무엇을 고쳐야 하는지 적어주세요. 작성자에게 그대로 전달됩니다.");
     return;
   }
+  // 반려는 수정요청과 달리 '이 목표로는 진행하지 않는다'는 뜻이라 한 번 더 확인한다
+  if (action === "reject" &&
+      !confirm("반려하면 목표가 작성 중 상태로 돌아가고, 작성자에게 반려 사유가 전달됩니다.\n고쳐서 다시 올리게 하려면 '수정요청'을 쓰세요.\n\n반려할까요?")) return;
   if (action === "approve" || action === "company_approve") {
     const { blockers } = checkGoal({ id: goalId, specific_text: "x" });
     if (blockers.length) { toastError("목표값·단위가 비어 있어 합의할 수 없습니다."); return; }

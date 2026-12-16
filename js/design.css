@@ -104,6 +104,9 @@ html, body {
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-secondary { background: var(--surface); color: var(--text-primary); border-color: var(--border); }
 .btn-secondary:hover { background: var(--surface-hover); }
+/* 보조 버튼: 흰 바탕 위에서도 버튼으로 보이도록 옅은 회색을 채운다 */
+.btn-ghost { background: var(--neutral-soft); color: var(--text-primary); border-color: var(--border); }
+.btn-ghost:hover { filter: brightness(0.96); }
 .btn-danger { background: var(--red); color: var(--text-on-accent); }
 .btn-danger:hover { filter: brightness(0.92); }
 
