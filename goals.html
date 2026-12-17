@@ -318,6 +318,13 @@ async function loadGoals() {
     }
   }
 
+  // 계열사 담당자에게: 사업부가 고치는 중인 목표를 누가 돌려보냈는지(지주사/계열사) 표시하기 위한 기록
+  let fixingByGoal = {};
+  if (isCompanyStaff(PROFILE)) {
+    const fixingIds = (goals || []).filter(g => g.status === "revision_requested" && g.created_by !== PROFILE.id).map(g => g.id);
+    if (fixingIds.length) fixingByGoal = await loadLastSendBacks(fixingIds);
+  }
+
   // 지표 셀: 지표명 + 목표값(또는 목표 미설정 경고)
   const metricCellHtml = (goal) => {
     const list = metricsByGoal[goal.id] || [];
@@ -480,6 +487,8 @@ async function loadGoals() {
       <td class="py-2 px-3 text-sm align-top">
         <span class="inline-block px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${STATUS_BADGE_CLASS[g.status]}" title="${escapeHtml(STATUS_HINT[g.status] || '')}">${STATUS_LABEL[g.status]}</span>
         ${isMyTurn(PROFILE, g) && g.status !== 'draft' ? `<div class="text-[11px] mt-1 font-semibold" style="color:var(--red)">내 차례</div>` : ''}
+        ${isCompanyStaff(PROFILE) && g.status === 'revision_requested' && g.created_by !== PROFILE.id
+          ? `<div class="text-[11px] mt-1" style="color:var(--text-secondary)">${buFixingText(fixingByGoal[g.id])}</div>` : ''}
         ${readinessHtml(g, metricsByGoal, periodTargetCount)}
         ${revisionNoteHtml(g, lastReview)}
       </td>

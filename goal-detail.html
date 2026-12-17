@@ -172,6 +172,20 @@ function renderNextStep() {
     el.innerHTML = `<p class="next-step next-step-mine"><b>내 차례</b> · ${NEXT_STEP_TEXT[turn]}</p>`;
     return;
   }
+  // 계열사 담당자가 사업부 목표를 볼 때: 수정은 사업부 담당자가 하고, 계열사 담당자는 진행 상황과 요청 내용을 본다
+  if (isCompanyStaff(PROFILE) && GOAL.status === "revision_requested" && GOAL.created_by !== PROFILE.id) {
+    el.innerHTML = `<p class="next-step">사업부 담당자가 수정 중입니다.</p>`;
+    loadLastSendBacks([GOAL.id]).then(map => {
+      const sb0 = map[GOAL.id];
+      const head = sb0 && sb0.byHoldco
+        ? "지주사 수정요청으로 사업부 담당자가 수정 중입니다."
+        : "수정요청에 따라 사업부 담당자가 수정 중입니다.";
+      el.innerHTML = `<p class="next-step">${head} 다시 제출되면 검토할 차례가 됩니다.${
+        sb0 && sb0.comment ? `<br><span style="color:var(--text-secondary)">요청 내용: ${escapeHtml(sb0.comment)}</span>` : ""
+      }</p>`;
+    });
+    return;
+  }
   const waiting = {
     submitted: "계열사 담당자의 검토를 기다리는 중입니다.",
     company_approved: "지주사의 최종 확정을 기다리는 중입니다.",

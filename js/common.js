@@ -270,10 +270,13 @@ function canManageBusinessUnits(profile) {
 // 제출한 뒤에는 검토자가 보는 내용이 최종본이어야 하므로, 고치려면 먼저 제출취소를 해야 한다.
 // (DB의 can_edit_goal_content 함수·trg_guard_goal_content 트리거와 같은 규칙)
 function canEditGoal(profile, goal) {
-  if (isHoldcoEditor(profile)) return true;
+  // 지주사 담당자도 다른 사람이 쓴 목표는 직접 고치지 않는다 (수정요청·변경요청으로 처리)
+  if (isHoldcoEditor(profile)) return goal.created_by === profile.id;
   if (isCompanyStaff(profile)) {
+    // 계열사 담당자는 본인이 직접 쓴 목표만 고친다. 사업부 목표는 사업부 담당자가 고치고, 계열사 담당자는 진행 상황만 본다.
     return goal.company_id === profile.company_id
-      && ["draft", "revision_requested"].includes(goal.status);
+      && ["draft", "revision_requested"].includes(goal.status)
+      && goal.created_by === profile.id;
   }
   if (isBuStaff(profile)) {
     return goal.company_id === profile.company_id
@@ -290,8 +293,8 @@ function roleLabel(role) {
 // DB의 goals_delete 정책과 같은 규칙을 화면에서도 미리 판단한다.
 function canDeleteGoal(profile, goal) {
   if (!goal || goal.status !== "draft") return false;
-  if (isHoldcoEditor(profile)) return true;
-  if (isCompanyStaff(profile)) return goal.company_id === profile.company_id;
+  if (isHoldcoEditor(profile)) return goal.created_by === profile.id;
+  if (isCompanyStaff(profile)) return goal.company_id === profile.company_id && goal.created_by === profile.id;
   if (isBuStaff(profile)) {
     return goal.company_id === profile.company_id
       && goal.business_unit_id && profile.business_unit_ids.includes(goal.business_unit_id);
@@ -898,8 +901,10 @@ function myTurnKind(profile, goal) {
   if (isCompanyStaff(profile)) {
     if (!mine) return null;
     if (goal.status === "submitted") return "review";
-    if (goal.status === "revision_requested") return "fix";
-    if (goal.status === "draft") return "write";
+    // 고치는 차례는 작성자에게만 온다 (사업부가 쓴 목표는 사업부 담당자 차례)
+    const ownGoal = goal.created_by === profile.id;
+    if (goal.status === "revision_requested") return ownGoal ? "fix" : null;
+    if (goal.status === "draft") return ownGoal ? "write" : null;
     return null;
   }
   if (isHoldcoEditor(profile)) {
@@ -938,7 +943,32 @@ function periodFullLabel(period) {
 // 급한 순서(마감 지남 → 내가 멈춰둔 일 → 남이 넘긴 일)로 정렬해서 돌려준다.
 // 반환 형식: [{ key, tone, title, sub, cta, href, count }]
 //   tone: "overdue"(마감 지남) | "mine"(내가 멈춰둔 일) | "handed"(남이 넘긴 일)
-const TASK_TONE_ORDER = { overdue: 0, handed: 1, mine: 2 };
+const TASK_TONE_ORDER = { overdue: 0, handed: 1, mine: 2, info: 3 };
+
+// 목표별로 가장 최근의 '돌려보내기'(수정요청·반려) 기록을 읽는다.
+// 반환: { goalId: { action, comment, at, byHoldco } }
+// 누가 돌려보냈는지(지주사인지 계열사인지)에 따라 계열사 담당자에게 보여줄 문구가 달라진다.
+async function loadLastSendBacks(goalIds) {
+  const out = {};
+  if (!goalIds || !goalIds.length) return out;
+  const { data } = await sb.from("goal_reviews")
+    .select("goal_id, action, comment, created_at, reviewer:reviewer_id(role,name)")
+    .in("goal_id", goalIds).in("action", ["request_revision", "reject"])
+    .order("created_at", { ascending: false });
+  (data || []).forEach(r => {
+    if (out[r.goal_id]) return;
+    out[r.goal_id] = {
+      action: r.action, comment: r.comment, at: r.created_at,
+      byHoldco: !!(r.reviewer && (r.reviewer.role === "holdco_staff" || r.reviewer.role === "holdco_exec"))
+    };
+  });
+  return out;
+}
+
+// 계열사 담당자가 사업부 목표를 볼 때, '수정 요청됨' 상태를 누가 고치고 있는지 한 줄로 말해준다
+function buFixingText(sendBack) {
+  return sendBack && sendBack.byHoldco ? "지주사 수정요청 · 사업부 담당자 수정 중" : "사업부 담당자 수정 중";
+}
 
 async function loadMyTasks(profile, year, now) {
   now = now || new Date();
@@ -946,7 +976,7 @@ async function loadMyTasks(profile, year, now) {
 
   // --- 내 범위의 목표 ---
   let q = sb.from("goals")
-    .select("id,status,strategy_name,seq_no,company_id,business_unit_id")
+    .select("id,status,strategy_name,seq_no,company_id,business_unit_id,created_by")
     .eq("year", year);
   if (!isHoldco(profile)) q = q.eq("company_id", profile.company_id);
   const { data: goalsRaw } = await q;
@@ -1033,6 +1063,25 @@ async function loadMyTasks(profile, year, now) {
     sub: "제출하려면 지표와 목표값까지 채워야 합니다",
     cta: "이어서 쓰기", href: "goals.html?tab=draft"
   });
+
+  // --- 사업부 담당자가 고치는 중인 목표 (계열사 담당자에게 알림만) ---
+  // 처리할 일은 아니지만, 내 회사 목표가 돌려보내져 사업부에서 고치는 중이라는 사실은 알아야 한다.
+  if (isCompanyStaff(profile)) {
+    const fixing = goals.filter(g => g.status === "revision_requested" && g.created_by !== profile.id);
+    if (fixing.length) {
+      const last = await loadLastSendBacks(fixing.map(g => g.id));
+      const byHoldco = fixing.filter(g => last[g.id] && last[g.id].byHoldco).length;
+      tasks.push({
+        key: "bu-fixing", tone: "info", count: fixing.length,
+        title: byHoldco
+          ? `지주사 수정요청으로 사업부 담당자가 수정 중인 목표 ${byHoldco}건`
+            + (fixing.length > byHoldco ? ` 외 ${fixing.length - byHoldco}건` : "")
+          : `사업부 담당자가 수정 중인 목표 ${fixing.length}건`,
+        sub: "사업부 담당자가 고쳐서 다시 내면 검토할 차례가 됩니다",
+        cta: "보기", href: "goals.html?tab=draft"
+      });
+    }
+  }
 
   // --- 변경요청 처리 (지주사 담당자) ---
   if (isHoldcoEditor(profile)) {

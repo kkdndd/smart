@@ -612,21 +612,10 @@ async function decide(crId, approve) {
   if (error || !cr) { toastError("불러오기 실패"); return; }
 
   if (approve) {
-    if (cr.proposed_changes && Object.keys(cr.proposed_changes).length) {
-      const { error: gErr } = await sb.from("goals").update(cr.proposed_changes).eq("id", cr.goal_id);
-      if (gErr) { toastError("목표 적용 실패: " + gErr.message); return; }
-    }
-    for (const [metricId, fields] of Object.entries(cr.proposed_metric_changes || {})) {
-      const { error: mErr } = await sb.from("goal_metrics").update(fields).eq("id", metricId);
-      if (mErr) { toastError("핵심지표 적용 실패: " + mErr.message); return; }
-    }
-    for (const [metricId, periods] of Object.entries(cr.proposed_period_target_changes || {})) {
-      const rows = Object.entries(periods).map(([period, target_value]) => ({ goal_metric_id: metricId, period, target_value }));
-      if (rows.length) {
-        const { error: ptErr } = await sb.from("goal_period_targets").upsert(rows, { onConflict: "goal_metric_id,period" });
-        if (ptErr) { toastError("월별/분기별 목표값 적용 실패: " + ptErr.message); return; }
-      }
-    }
+    // 지주사 담당자는 다른 사람이 쓴 목표를 직접 고칠 수 없으므로,
+    // 합의한 변경요청은 DB 함수가 요청에 담긴 내용만 그대로 반영한다 (목표·지표·기간별 목표값을 한 번에)
+    const { error: apErr } = await sb.rpc("apply_change_request", { p_cr_id: cr.id });
+    if (apErr) { toastError("변경 반영 실패: " + apErr.message); return; }
   }
   const { error: crErr } = await sb.from("change_requests").update({
     status: approve ? "approved" : "rejected",

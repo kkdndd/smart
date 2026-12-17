@@ -242,6 +242,8 @@ body.has-sidebar {
 .task-dot { width: 8px; height: 8px; border-radius: var(--r-pill); flex-shrink: 0; background: var(--text-tertiary); }
 .task-card.tone-overdue .task-dot { background: var(--red); }
 .task-card.tone-handed .task-dot { background: var(--blue); }
+/* 알림 카드: 처리할 일이 아니라 알아두면 되는 일 — 옅은 바탕으로 한 단계 낮춘다 */
+.task-card.tone-info { background: var(--surface-hover); }
 .task-body { flex: 1; min-width: 0; }
 .task-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .task-sub { font-size: 12px; color: var(--text-secondary); margin-top:4px; }

@@ -46,7 +46,8 @@ async function render() {
   const { tasks, goals } = await loadMyTasks(PROFILE, YEAR);
 
   // --- 인사말: 몇 건 남았는지 먼저 말한다 ---
-  const total = tasks.reduce((s, t) => s + (t.count || 0), 0);
+  // 알림 카드(tone: info)는 처리할 일이 아니므로 건수에서 뺀다
+  const total = tasks.filter(t => t.tone !== "info").reduce((s, t) => s + (t.count || 0), 0);
   const company = PROFILE.companies ? PROFILE.companies.name : "지주사";
   const bu = isBuStaff(PROFILE) ? (PROFILE.business_units || []).map(b => b.name).join(" · ") : "";
 
